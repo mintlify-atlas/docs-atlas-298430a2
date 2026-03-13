@@ -1,0 +1,150 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Gentle AI",
+  "projectDescription": "One-command ecosystem configurator that supercharges AI coding agents with memory, skills, workflows, and tools.",
+  "theme": "aspen",
+  "primaryColor": "#94cb04",
+  "lightColor": "#545454",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/what-it-does",
+              "concepts/architecture",
+              "concepts/presets"
+            ]
+          },
+          {
+            "group": "Agents",
+            "pages": [
+              "agents/overview",
+              "agents/claude-code",
+              "agents/opencode",
+              "agents/gemini-cli",
+              "agents/cursor",
+              "agents/vscode-copilot"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "components/overview",
+              "components/engram",
+              "components/sdd",
+              "components/skills",
+              "components/context7",
+              "components/gga",
+              "components/persona",
+              "components/permissions",
+              "components/theme"
+            ]
+          },
+          {
+            "group": "Skills",
+            "pages": [
+              "skills/overview",
+              "skills/sdd-workflow",
+              "skills/go-testing",
+              "skills/skill-creator"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/interactive-mode",
+              "guides/cli-mode",
+              "guides/custom-configuration",
+              "guides/dependency-management",
+              "guides/multiple-agents"
+            ]
+          },
+          {
+            "group": "Platform Support",
+            "pages": [
+              "platforms/overview",
+              "platforms/macos",
+              "platforms/linux",
+              "platforms/windows"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "CLI Reference",
+        "groups": [
+          {
+            "group": "Commands",
+            "pages": [
+              "cli/install",
+              "cli/flags",
+              "cli/examples"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "cli/presets",
+              "cli/components-reference",
+              "cli/skills-reference",
+              "cli/persona-modes"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Development",
+        "groups": [
+          {
+            "group": "Contributing",
+            "pages": [
+              "development/overview",
+              "development/testing",
+              "development/project-structure"
+            ]
+          },
+          {
+            "group": "Resources",
+            "pages": [
+              "development/relationship-to-gentleman-dots",
+              "development/license"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "One-command installation via curl/PowerShell scripts",
+    "Support for 5 AI agents: Claude Code, OpenCode, Gemini CLI, Cursor, VS Code Copilot",
+    "8 ecosystem components: Engram, SDD, Skills, Context7, GGA, Persona, Permissions, Theme",
+    "11 curated skills including full SDD workflow and foundation patterns",
+    "Interactive Bubbletea TUI with preset-based workflows",
+    "Cross-platform: macOS, Linux, Windows with native package managers",
+    "Dependency auto-detection and installation",
+    "CLI mode with flags for automation and CI/CD"
+  ],
+  "publicApiSurface": [
+    "gentle-ai (interactive TUI)",
+    "gentle-ai install --agent <agents> --preset <preset>",
+    "gentle-ai install --agent <agents> --component <components> --skill <skills> --persona <persona>",
+    "gentle-ai install --dry-run",
+    "gentle-ai --version",
+    "curl -fsSL install.sh | bash (macOS/Linux installer)",
+    "irm install.ps1 | iex (Windows installer)",
+    "brew install gentle-ai (Homebrew)",
+    "go install github.com/gentleman-programming/gentle-ai/cmd/gentle-ai@latest"
+  ]
+}
