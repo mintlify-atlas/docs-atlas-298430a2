@@ -1,0 +1,184 @@
+---
+title: What It Does
+description: Understanding Gentle AI as an ecosystem configurator that supercharges AI coding agents
+---
+
+## Not an Agent Installer
+
+Gentle AI is **not** an AI agent installer. Most agents like Claude Code, OpenCode, Cursor, and Gemini CLI are already easy to install through their own channels.
+
+Gentle AI is an **ecosystem configurator** — it takes whatever AI coding agent(s) you use and supercharges them with the Gentleman AI stack.
+
+<Note>
+**Before**: "I installed Claude Code / OpenCode / Cursor, but it's just a chatbot that writes code."
+
+**After**: Your agent now has memory, skills, workflow, MCP tools, and a persona that actually teaches you.
+</Note>
+
+## The 8 Components
+
+The Gentleman AI ecosystem consists of 8 interconnected components that transform your AI agent from a simple code assistant into a comprehensive development partner.
+
+<CardGroup cols={2}>
+  <Card title="Engram" icon="brain">
+    Persistent cross-session memory. Your agent remembers decisions, bugs, and conventions across all sessions, providing continuity between coding sessions.
+  </Card>
+  
+  <Card title="SDD" icon="file-lines">
+    Spec-Driven Development workflow. A 9-phase process that ensures your agent plans before coding: explore → propose → spec → design → tasks → apply → verify → archive.
+  </Card>
+  
+  <Card title="Skills" icon="book">
+    Curated coding patterns and best practices. Includes 9 SDD orchestration skills plus foundation skills like Go testing and skill creation.
+  </Card>
+  
+  <Card title="Context7" icon="book-open-reader">
+    MCP server for real-time library documentation. Always up-to-date framework and library docs without outdated training data.
+  </Card>
+  
+  <Card title="GGA" icon="shield-halved">
+    Gentleman Guardian Angel — AI-powered code review on every commit. Acts as a quality gate using any AI provider to validate code against team standards.
+  </Card>
+  
+  <Card title="Persona" icon="user">
+    Behavior modes: Gentleman (teaching-oriented mentor), Neutral (default), or Custom. Shapes how your agent communicates and guides you.
+  </Card>
+  
+  <Card title="Permissions" icon="lock">
+    Security-first defaults and guardrails. Blocks .env access, requires confirmation on destructive git operations, establishes safe boundaries.
+  </Card>
+  
+  <Card title="Theme" icon="palette">
+    Gentleman Kanagawa theme overlay. Visual consistency across your AI development environment.
+  </Card>
+</CardGroup>
+
+## How It Works
+
+Gentle AI follows a four-stage process to configure your AI ecosystem:
+
+### 1. Detection
+
+The installer scans your system to understand what's already present:
+
+- **OS and architecture** — macOS (Intel/Apple Silicon), Linux (Ubuntu/Arch/Fedora), Windows
+- **Installed agents** — Detects existing Claude Code, OpenCode, Gemini CLI, Cursor, VS Code Copilot configs
+- **Dependencies** — Checks for git, Node.js, Homebrew, curl, bash
+- **Existing configurations** — Identifies current agent configs to preserve or merge
+
+```bash
+System Scan
+Detected: Claude Code ✓
+          OpenCode ✓
+          Cursor ✗
+          Engram ✗
+OS: macOS (Apple Silicon)
+```
+
+### 2. Planning
+
+Based on your selections, Gentle AI builds a dependency graph and execution plan:
+
+- **Dependency resolution** — Determines what needs to be installed (e.g., Node.js 20+ for Claude Code)
+- **Component mapping** — Maps your preset choice to specific components and skills
+- **Agent-specific strategies** — Prepares the right configuration approach for each agent
+- **Backup planning** — Plans config backups before making any changes
+
+<Accordion title="Example: Full Gentleman preset for Claude Code + OpenCode">
+```
+Install Plan:
+  Dependencies:
+    ✓ git (already installed: 2.43.0)
+    ✓ curl (already installed)
+    ◌ Node.js 20+ (will install via Homebrew)
+    ◌ Homebrew (will install)
+  
+  Core Components:
+    ◌ Engram (via Homebrew)
+    ◌ GGA (via Homebrew)
+  
+  Agents:
+    Claude Code:
+      ◌ Skills (9 SDD + 2 foundation)
+      ◌ MCP servers (Context7, Engram)
+      ◌ Engram plugin
+      ◌ Persona (Gentleman mode)
+      ◌ Permissions & theme
+    
+    OpenCode:
+      ◌ Skills (9 SDD + 2 foundation)
+      ◌ MCP servers (Context7, Engram)
+      ◌ Engram plugin
+      ◌ Persona (Gentleman mode)
+      ◌ Slash commands
+```
+</Accordion>
+
+### 3. Execution
+
+Gentle AI applies changes in the correct order with rollback protection:
+
+1. **Backup existing configs** to `~/.gentle-ai-backup-TIMESTAMP/`
+2. **Install dependencies** — Homebrew, Node.js, git (as needed)
+3. **Install core components** — Engram binary, GGA binary
+4. **Configure each agent**:
+   - Copy skill files to agent's skill directory
+   - Inject system prompt (CLAUDE.md, AGENTS.md, etc.)
+   - Configure MCP servers
+   - Apply persona and permissions
+   - Set up agent-specific features (hooks, commands, plugins)
+
+```
+Configuring...
+✓ Installing Engram
+✓ Installing GGA
+✓ Configuring Claude Code
+  ✓ Skills (11 files)
+  ✓ MCP servers
+  ✓ Engram plugin
+  ✓ Permissions & theme
+◌ Configuring OpenCode...
+  [████████░░] 80%
+```
+
+### 4. Verification
+
+After installation, health checks confirm everything works:
+
+- **Engram health** — `GET localhost:7437/health` confirms memory server is running
+- **Skill files** — Verifies all skill files exist in correct locations
+- **MCP configs** — Validates JSON structure and paths
+- **GGA availability** — Checks `gga --version` succeeds
+- **Agent configs** — Confirms system prompts and settings are properly injected
+
+<Check>
+All health checks passed. Your AI agents are ready with the Gentleman ecosystem.
+</Check>
+
+## Agent Support
+
+Gentle AI currently supports 5 AI coding agents with full ecosystem integration:
+
+| Agent | Config Path | Key Features |
+|-------|-------------|-------------|
+| **Claude Code** | `~/.claude/` | Full: plugins, skills, MCP, CLAUDE.md, hooks, theme |
+| **OpenCode** | `~/.config/opencode/` | Full: skills, MCP, agents, slash commands, theme |
+| **Gemini CLI** | `~/.gemini/` | Full: MCP, system instructions, skills |
+| **Cursor** | `~/.cursor/` | Full: skills via .cursorrules, MCP, async sub-agents |
+| **VS Code Copilot** | `~/.github/` + VS Code User | Full: skills, MCP, system prompt, sub-agents |
+
+<Info>
+All agents receive the **full SDD orchestrator** injected into their system prompt, plus skill files written to their skills directory. Every agent supports sub-agent delegation natively.
+</Info>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Architecture" icon="sitemap" href="/concepts/architecture">
+    Understand the technical architecture and how components interact
+  </Card>
+  
+  <Card title="Presets" icon="box-check" href="/concepts/presets">
+    Learn about preset configurations from minimal to full Gentleman
+  </Card>
+</CardGroup>

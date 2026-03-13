@@ -1,0 +1,387 @@
+---
+title: Project Structure
+description: Detailed architecture and directory structure of Gentle AI codebase
+---
+
+## Architecture Overview
+
+Gentle AI is built with a modular, component-based architecture that separates concerns and enables easy extension.
+
+## Directory Structure
+
+```
+gentle-ai/
+├── cmd/gentle-ai/             # CLI entrypoint
+├── internal/
+│   ├── app/                   # Command dispatch + runtime wiring
+│   ├── model/                 # Domain types (agents, components, skills, presets, personas)
+│   ├── catalog/               # Registry definitions (agents, skills, components)
+│   ├── system/                # OS/distro detection, dependency checks, platform guards
+│   ├── cli/                   # Install flags, validation, orchestration, dry-run
+│   ├── planner/               # Dependency graph, resolution, ordering, review payloads
+│   ├── installcmd/            # Profile-aware command resolver (brew/apt/pacman/winget/go install)
+│   ├── pipeline/              # Staged execution + rollback orchestration
+│   ├── backup/                # Config snapshot + restore
+│   ├── assets/                # Embedded skill files + persona templates
+│   ├── components/            # Per-component install/inject logic
+│   │   ├── engram/            # Memory persistence
+│   │   ├── sdd/               # Spec-Driven Development
+│   │   ├── skills/            # Skill library
+│   │   ├── mcp/               # MCP server configs
+│   │   ├── persona/           # Persona injection
+│   │   ├── theme/             # Theme configuration
+│   │   ├── permissions/       # Permission settings
+│   │   ├── gga/               # GGA installer
+│   │   └── filemerge/         # Marker-based file merging
+│   ├── agents/                # Agent adapters (config strategy per agent)
+│   │   ├── claude/            # Claude Code adapter
+│   │   ├── opencode/          # OpenCode adapter
+│   │   ├── gemini/            # Gemini CLI adapter
+│   │   ├── cursor/            # Cursor adapter
+│   │   └── vscode/            # VS Code Copilot adapter
+│   ├── verify/                # Post-apply health checks + reporting
+│   └── tui/                   # Bubbletea TUI (Rose Pine theme)
+│       ├── styles/            # Visual styles
+│       └── screens/           # UI screens
+├── scripts/                   # Installer scripts (bash + PowerShell)
+├── e2e/                       # Docker-based E2E tests (Ubuntu + Arch)
+└── testdata/                  # Golden test fixtures
+    └── golden/
+```
+
+## Key Packages
+
+### Command Layer
+
+<AccordionGroup>
+  <Accordion title="cmd/gentle-ai" icon="terminal">
+    **CLI Entrypoint**
+    
+    Main application entry point. Handles:
+    - Command-line argument parsing
+    - Subcommand routing (`install`, `version`)
+    - Application initialization
+    - TUI vs CLI mode selection
+  </Accordion>
+</AccordionGroup>
+
+### Application Core
+
+<AccordionGroup>
+  <Accordion title="internal/app" icon="gear">
+    **Command Dispatch + Runtime Wiring**
+    
+    Orchestrates the application lifecycle:
+    - Command registration and dispatch
+    - Dependency injection
+    - Context management
+    - Error handling
+  </Accordion>
+  
+  <Accordion title="internal/model" icon="cube">
+    **Domain Types**
+    
+    Core data structures:
+    - Agent definitions
+    - Component specifications
+    - Skill metadata
+    - Preset configurations
+    - Persona types
+  </Accordion>
+  
+  <Accordion title="internal/catalog" icon="book">
+    **Registry Definitions**
+    
+    Central registry for:
+    - Available agents (Claude, OpenCode, Gemini, Cursor, VS Code)
+    - Component catalog (Engram, SDD, Skills, etc.)
+    - Skill library (SDD workflows, Go testing, etc.)
+    - Preset definitions (full-gentleman, ecosystem-only, minimal)
+  </Accordion>
+</AccordionGroup>
+
+### System Integration
+
+<AccordionGroup>
+  <Accordion title="internal/system" icon="server">
+    **OS/Distro Detection**
+    
+    Platform-specific logic:
+    - Operating system detection (Linux, macOS, Windows)
+    - Linux distribution detection (Ubuntu, Arch, derivatives)
+    - Package manager detection (apt, pacman, brew, winget)
+    - Dependency version checks
+    - Platform capability guards
+  </Accordion>
+  
+  <Accordion title="internal/installcmd" icon="download">
+    **Command Resolver**
+    
+    Generates platform-specific install commands:
+    - Homebrew (macOS)
+    - apt (Debian/Ubuntu)
+    - pacman (Arch Linux)
+    - winget (Windows)
+    - go install (cross-platform)
+  </Accordion>
+</AccordionGroup>
+
+### CLI & Planning
+
+<AccordionGroup>
+  <Accordion title="internal/cli" icon="rectangle-terminal">
+    **Install Orchestration**
+    
+    Command-line interface logic:
+    - Flag parsing and validation
+    - Preset resolution
+    - Dry-run mode
+    - Interactive prompts
+    - Progress reporting
+  </Accordion>
+  
+  <Accordion title="internal/planner" icon="diagram-project">
+    **Dependency Graph**
+    
+    Installation planning:
+    - Dependency resolution
+    - Component ordering
+    - Conflict detection
+    - Installation plan generation
+    - Review payload creation
+  </Accordion>
+</AccordionGroup>
+
+### Execution Pipeline
+
+<AccordionGroup>
+  <Accordion title="internal/pipeline" icon="diagram-next">
+    **Staged Execution**
+    
+    Installation pipeline:
+    - Pre-install validation
+    - Component installation (staged)
+    - Post-install verification
+    - Rollback on failure
+    - Transaction management
+  </Accordion>
+  
+  <Accordion title="internal/backup" icon="floppy-disk">
+    **Config Snapshot**
+    
+    Backup and restore:
+    - Pre-installation snapshots
+    - Configuration backup
+    - Atomic restore operations
+    - Rollback mechanisms
+  </Accordion>
+</AccordionGroup>
+
+### Components
+
+<AccordionGroup>
+  <Accordion title="internal/components" icon="boxes-stacked">
+    **Component Implementations**
+    
+    Each component has its own package with:
+    - Installation logic
+    - Configuration injection
+    - File management
+    - Verification
+    
+    Components:
+    - **engram/** - Memory persistence via MCP
+    - **sdd/** - Spec-Driven Development orchestrator
+    - **skills/** - Skill file distribution
+    - **mcp/** - MCP server configuration (Context7)
+    - **persona/** - Persona injection (Gentleman, Neutral)
+    - **theme/** - Visual theming
+    - **permissions/** - Security settings
+    - **gga/** - GGA binary installer
+    - **filemerge/** - Marker-based file merging (prevents clobbering)
+  </Accordion>
+</AccordionGroup>
+
+### Agent Adapters
+
+<AccordionGroup>
+  <Accordion title="internal/agents" icon="robot">
+    **Agent-Specific Logic**
+    
+    Each agent has unique configuration requirements:
+    
+    **Claude Code** (`internal/agents/claude/`)
+    - Config path: `~/.claude/`
+    - System prompt: `CLAUDE.md` (marker-based injection)
+    - MCP configs: `~/.claude/mcp/*.json`
+    - Skills: `~/.claude/skills/*/SKILL.md`
+    - Output styles: `~/.claude/output-styles/`
+    - Settings: `settings.json`
+    
+    **OpenCode** (`internal/agents/opencode/`)
+    - Config path: `~/.config/opencode/`
+    - System prompt: `AGENTS.md`
+    - MCP configs: merged into `opencode.json`
+    - Skills: `~/.config/opencode/skills/*/SKILL.md`
+    - Slash commands: `~/.config/opencode/commands/*.md`
+    
+    **Gemini CLI** (`internal/agents/gemini/`)
+    - Config path: `~/.gemini/`
+    - Settings: `settings.json`
+    - MCP configs: via `settings.json`
+    - Skills: `~/.gemini/skills/*/SKILL.md`
+    - Custom agents: `~/.gemini/agents/*.md`
+    
+    **Cursor** (`internal/agents/cursor/`)
+    - Config path: `~/.cursor/`
+    - System prompt: `.cursorrules`
+    - MCP configs: `mcp.json`
+    - Skills: `~/.cursor/skills/*/SKILL.md`
+    
+    **VS Code Copilot** (`internal/agents/vscode/`)
+    - Config path: `~/.copilot/` (skills) + VS Code User profile
+    - System prompt: `Code/User/prompts/gentle-ai.instructions.md`
+    - MCP configs: `Code/User/mcp.json`
+    - Skills: `~/.copilot/skills/*/SKILL.md`
+  </Accordion>
+</AccordionGroup>
+
+### Assets & Resources
+
+<AccordionGroup>
+  <Accordion title="internal/assets" icon="box-archive">
+    **Embedded Resources**
+    
+    Embedded files using Go embed:
+    - Skill templates (SDD, Go testing, skill creator)
+    - Persona templates (Gentleman, Neutral)
+    - MCP server configurations
+    - Default settings
+    - System prompt fragments
+  </Accordion>
+</AccordionGroup>
+
+### Verification
+
+<AccordionGroup>
+  <Accordion title="internal/verify" icon="circle-check">
+    **Post-Install Health Checks**
+    
+    Validates successful installation:
+    - File existence checks
+    - Content validation
+    - JSON schema validation
+    - MCP server connectivity
+    - Dependency verification
+  </Accordion>
+</AccordionGroup>
+
+### User Interface
+
+<AccordionGroup>
+  <Accordion title="internal/tui" icon="desktop">
+    **Bubbletea TUI**
+    
+    Interactive terminal UI built with Bubbletea:
+    - **styles/** - Visual styling (Rose Pine theme)
+    - **screens/** - UI screens (agent selection, component picker, etc.)
+    
+    Features:
+    - Agent multi-select
+    - Component picker
+    - Preset selection
+    - Progress indicators
+    - Error reporting
+  </Accordion>
+</AccordionGroup>
+
+## Component Structure
+
+Each component follows a consistent pattern:
+
+```go
+type Component interface {
+    Install(ctx context.Context, agent Agent) error
+    Verify(ctx context.Context, agent Agent) error
+    Rollback(ctx context.Context, agent Agent) error
+}
+```
+
+### Component Lifecycle
+
+<Steps>
+  <Step title="Planning">
+    Planner resolves dependencies and creates installation order
+  </Step>
+  <Step title="Backup">
+    Existing configurations are backed up
+  </Step>
+  <Step title="Installation">
+    Components are installed in dependency order
+  </Step>
+  <Step title="Verification">
+    Post-install health checks validate the installation
+  </Step>
+  <Step title="Rollback (on failure)">
+    If any step fails, changes are rolled back using backups
+  </Step>
+</Steps>
+
+## Agent Adapter Pattern
+
+Each agent implements the `Agent` interface:
+
+```go
+type Agent interface {
+    ID() string
+    Name() string
+    ConfigPath() string
+    SupportsFeature(feature string) bool
+    WriteConfig(component Component, content []byte) error
+}
+```
+
+This abstraction allows:
+- **Uniform component installation** across agents
+- **Agent-specific behavior** (e.g., Claude's output-styles, OpenCode's slash commands)
+- **Easy addition of new agents**
+
+## File Merging Strategy
+
+The `filemerge` package enables safe injection into existing files:
+
+### Marker-Based Merging
+
+```markdown
+<!-- gentle-ai:component-name:start -->
+Component content here
+<!-- gentle-ai:component-name:end -->
+```
+
+### Benefits
+
+- **Idempotent** - Running install twice produces same result
+- **Non-destructive** - Preserves user content outside markers
+- **Updatable** - Re-running updates content between markers
+- **Removable** - Markers make it easy to identify and remove
+
+## Build System
+
+Release builds use GoReleaser (`.goreleaser.yaml`):
+
+- **Cross-platform** builds (Linux, macOS, Windows)
+- **Multi-architecture** (amd64, arm64)
+- **Homebrew formula** auto-generation
+- **GitHub Releases** automation
+- **Checksums** for verification
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Testing Guide" icon="flask" href="/development/testing">
+    Learn how to test your changes
+  </Card>
+  <Card title="Contributing Overview" icon="code-branch" href="/development/overview">
+    Get started with contributing
+  </Card>
+</CardGroup>

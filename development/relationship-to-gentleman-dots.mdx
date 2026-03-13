@@ -1,0 +1,296 @@
+---
+title: Relationship to Gentleman.Dots
+description: Understanding the complementary roles of Gentleman.Dots and Gentle AI
+---
+
+## Two Layers, One Ecosystem
+
+Gentleman.Dots and Gentle AI work together as complementary tools, each serving a distinct purpose in your development environment.
+
+<Note>
+  **No overlap** - These tools operate on different layers and don't conflict with each other
+</Note>
+
+## Comparison Table
+
+<ResponseField name="comparison" type="table">
+  <table>
+    <thead>
+      <tr>
+        <th></th>
+        <th><strong>Gentleman.Dots</strong></th>
+        <th><strong>Gentle AI</strong></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Purpose</strong></td>
+        <td>Dev environment (editors, shells, terminals)</td>
+        <td>AI development layer (agents, memory, skills)</td>
+      </tr>
+      <tr>
+        <td><strong>What it installs</strong></td>
+        <td>
+          • Neovim<br/>
+          • Fish / Zsh<br/>
+          • Tmux / Zellij<br/>
+          • Ghostty<br/>
+          • Development tools
+        </td>
+        <td>
+          • Configures Claude Code<br/>
+          • Configures OpenCode<br/>
+          • Configures Gemini CLI<br/>
+          • Configures Cursor<br/>
+          • Configures VS Code Copilot
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Target Layer</strong></td>
+        <td>Base development environment</td>
+        <td>AI agent configuration layer</td>
+      </tr>
+      <tr>
+        <td><strong>Overlap</strong></td>
+        <td colspan="2" style={{textAlign: 'center'}}>None — complementary tools</td>
+      </tr>
+    </tbody>
+  </table>
+</ResponseField>
+
+## What Gentleman.Dots Does
+
+**Gentleman.Dots** sets up your base development environment with:
+
+### Editors
+- **Neovim** with custom configurations
+- Pre-configured plugins and keybindings
+- Optimized for coding workflows
+
+### Shells
+- **Fish** or **Zsh** shell configuration
+- Custom prompts and aliases
+- Enhanced command-line experience
+
+### Terminal Multiplexers
+- **Tmux** or **Zellij** configurations
+- Session management
+- Split pane workflows
+
+### Terminal Emulators
+- **Ghostty** terminal
+- Theme configurations
+- Font and rendering optimizations
+
+### Development Tools
+- Language runtimes
+- Build tools
+- Version control utilities
+
+<Card title="Gentleman.Dots Repository" icon="github" href="https://github.com/Gentleman-Programming/Gentleman.Dots">
+  Visit the Gentleman.Dots repository to learn more
+</Card>
+
+## What Gentle AI Does
+
+**Gentle AI** operates on a different layer - it configures AI coding agents with:
+
+### Memory System
+- **Engram** - Persistent cross-session memory
+- Context retention across sessions
+- Knowledge accumulation
+
+### Development Workflow
+- **SDD** - Spec-Driven Development orchestrator
+- 9-phase workflow (explore, propose, spec, design, tasks, apply, verify, archive)
+- Sub-agent coordination
+
+### Skills Library
+- Curated coding patterns
+- SDD workflow skills
+- Go testing patterns
+- Skill creation templates
+
+### MCP Servers
+- **Context7** - Real-time framework documentation
+- Live API references
+- Up-to-date library docs
+
+### AI Provider Switching
+- **GGA** (Gentleman Guardian Angel)
+- Seamless provider switching
+- Cost optimization
+- Fallback strategies
+
+### Persona & Configuration
+- Teaching-oriented Gentleman persona
+- Security-first permissions
+- Custom themes
+
+## How They Work Together
+
+<Steps>
+  <Step title="Install Gentleman.Dots First">
+    Set up your base development environment
+    
+    ```bash
+    # Install editors, shells, terminals, and dev tools
+    ./install-gentleman-dots.sh
+    ```
+    
+    This gives you:
+    - Neovim configured and ready
+    - Fish/Zsh shell with custom config
+    - Tmux/Zellij for session management
+    - Ghostty terminal emulator
+  </Step>
+  
+  <Step title="Install Gentle AI Second">
+    Layer AI capabilities on top
+    
+    ```bash
+    # Configure your AI coding agents
+    curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash
+    ```
+    
+    This adds:
+    - AI agent configurations
+    - Memory and workflow systems
+    - Skills and MCP servers
+    - Persona and permissions
+  </Step>
+  
+  <Step title="Use Both Together">
+    Your complete development stack
+    
+    **Gentleman.Dots provides:**
+    - The environment where you code
+    
+    **Gentle AI provides:**
+    - The AI agents that help you code
+    
+    **Together they create:**
+    - A complete, AI-enhanced development environment
+  </Step>
+</Steps>
+
+## Installation Order
+
+<Warning>
+  Install **Gentleman.Dots first**, then **Gentle AI**
+</Warning>
+
+This order ensures:
+1. Your base environment is configured
+2. Required dependencies are installed
+3. AI agents can be properly configured on top
+
+### Why This Order Matters
+
+**Gentleman.Dots** installs foundational tools that **Gentle AI** might depend on:
+- Package managers (Homebrew on macOS)
+- Development runtimes (Node.js for MCP servers)
+- Terminal environments where AI agents run
+
+**Gentle AI** configures AI agents, which are typically installed separately:
+- You install Claude Code, OpenCode, etc. yourself
+- Gentle AI configures them with the Gentleman stack
+
+## Use Cases
+
+### Frontend Developer
+
+**With Gentleman.Dots:**
+- Neovim with React/TypeScript plugins
+- Fish shell with Node.js utilities
+- Tmux for running dev servers
+
+**With Gentle AI:**
+- Claude Code configured with SDD workflow
+- Context7 MCP for React/Next.js docs
+- Skills for component development
+
+### Backend Developer
+
+**With Gentleman.Dots:**
+- Neovim with Go/Python plugins
+- Zsh with cloud CLI tools
+- Zellij for service management
+
+**With Gentle AI:**
+- OpenCode configured with Engram memory
+- GGA for cost-effective AI usage
+- Go testing patterns skill
+
+### Full-Stack Developer
+
+**With Gentleman.Dots:**
+- Complete editor + shell + terminal stack
+- Multi-language support
+- Docker integration
+
+**With Gentle AI:**
+- Multiple agents (Claude + OpenCode)
+- Full SDD workflow
+- Cross-stack skills library
+
+## Key Differences
+
+<CardGroup cols={2}>
+  <Card title="Gentleman.Dots" icon="toolbox">
+    **Installs Tools**
+    
+    Downloads and sets up:
+    - Editors
+    - Shells
+    - Terminals
+    - Dev tools
+  </Card>
+  
+  <Card title="Gentle AI" icon="wand-magic-sparkles">
+    **Configures Agents**
+    
+    Injects configs into:
+    - Claude Code
+    - OpenCode
+    - Gemini CLI
+    - Cursor
+    - VS Code Copilot
+  </Card>
+</CardGroup>
+
+<CardGroup cols={2}>
+  <Card title="Gentleman.Dots" icon="layer-group">
+    **Base Layer**
+    
+    Foundation for development
+  </Card>
+  
+  <Card title="Gentle AI" icon="sparkles">
+    **AI Layer**
+    
+    Intelligence on top of the foundation
+  </Card>
+</CardGroup>
+
+## Summary
+
+- **Gentleman.Dots** = Your development environment
+- **Gentle AI** = AI capabilities for that environment
+- **No overlap** = They complement each other
+- **Install order** = Gentleman.Dots first, then Gentle AI
+
+<Note>
+  You can use either tool independently, but they're designed to work together for the complete Gentleman development experience
+</Note>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Get Started with Gentle AI" icon="rocket" href="/quickstart">
+    Install and configure Gentle AI for your AI agents
+  </Card>
+  <Card title="Explore Components" icon="puzzle-piece" href="/components/overview">
+    Learn about the Gentle AI ecosystem components
+  </Card>
+</CardGroup>

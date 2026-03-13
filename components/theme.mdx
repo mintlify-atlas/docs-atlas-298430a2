@@ -1,0 +1,177 @@
+---
+title: Theme Component
+description: Gentleman Kanagawa theme overlay (future component)
+---
+
+The Theme component injects the Gentleman Kanagawa theme into your AI agent's configuration. This is a future component with limited functionality in the current release.
+
+## What It Does
+
+The Theme component:
+
+- **Sets theme preference** — Configures `"theme": "gentleman-kanagawa"` in `settings.json`
+- **Future functionality** — Theme assets and CSS are planned for future releases
+
+**Current State**: Minimal — only sets the theme key in config  
+**Future State**: Full theme overlay with custom colors, fonts, and UI styling
+
+## How It Works
+
+The Theme component merges a simple JSON overlay into your agent's `settings.json`:
+
+```json
+{
+  "theme": "gentleman-kanagawa"
+}
+```
+
+From `inject.go:16`:
+
+```go
+var themeOverlayJSON = []byte(`{
+  "theme": "gentleman-kanagawa"
+}`)
+```
+
+## Installation
+
+```bash
+# Installed with full-gentleman preset
+gentle-ai install --agent claude-code --preset full-gentleman
+
+# Or install explicitly
+gentle-ai install --agent opencode --component theme
+```
+
+## Implementation Details
+
+The Theme component is implemented in:
+
+- `internal/components/theme/inject.go` — Theme config injection logic
+
+### Injection Logic
+
+From `inject.go:18`:
+
+```go
+func Inject(homeDir string, adapter agents.Adapter) (InjectionResult, error) {
+    settingsPath := adapter.SettingsPath(homeDir)
+    if settingsPath == "" {
+        return InjectionResult{}, nil
+    }
+    
+    writeResult, err := mergeJSONFile(settingsPath, themeOverlayJSON)
+    return InjectionResult{Changed: writeResult.Changed, Files: []string{settingsPath}}, nil
+}
+```
+
+## Gentleman Kanagawa Theme
+
+The Gentleman Kanagawa theme is inspired by the [Kanagawa color palette](https://github.com/rebelot/kanagawa.nvim):
+
+- **Warm, muted tones** — Easy on the eyes for long coding sessions
+- **High contrast** — Readable in bright and dim environments
+- **Vintage aesthetic** — Inspired by Japanese woodblock prints
+
+### Color Palette (Planned)
+
+- **Background**: `#1F1F28` (dark charcoal)
+- **Foreground**: `#DCD7BA` (warm beige)
+- **Accent**: `#7E9CD8` (soft blue)
+- **Warning**: `#FF9E3B` (warm orange)
+- **Error**: `#E82424` (crimson)
+- **Success**: `#98BB6C` (soft green)
+
+## Future Enhancements
+
+Planned features for the Theme component:
+
+### 1. Full Color Scheme
+
+Inject a complete color scheme file:
+
+```json
+{
+  "colors": {
+    "background": "#1F1F28",
+    "foreground": "#DCD7BA",
+    "accent": "#7E9CD8",
+    "syntax.keyword": "#957FB8",
+    "syntax.string": "#98BB6C",
+    "syntax.comment": "#727169"
+  }
+}
+```
+
+### 2. UI Styling
+
+Custom CSS for agent UI elements (where supported):
+
+- Terminal colors
+- Sidebar styling
+- Code block formatting
+- Diff viewer colors
+
+### 3. Font Configuration
+
+Typography settings:
+
+```json
+{
+  "fonts": {
+    "editor": "JetBrains Mono",
+    "terminal": "Fira Code",
+    "ui": "Inter"
+  }
+}
+```
+
+### 4. Agent-Specific Themes
+
+Different theme implementations for each agent:
+
+- **Claude Code**: VSCode theme file
+- **OpenCode**: CSS overlay
+- **Cursor**: Theme JSON
+- **VS Code Copilot**: VSCode theme file
+
+## Current Limitations
+
+As of the current release:
+
+- **No theme assets** — Only the theme name is set in config
+- **No visual changes** — Agents may not recognize `"gentleman-kanagawa"`
+- **Placeholder functionality** — Prepares for future theme support
+
+## Why Include It?
+
+The Theme component is included in the current release to:
+
+1. **Reserve the config key** — Ensures future theme updates don't conflict
+2. **Signal intent** — Shows that theming is a planned feature
+3. **Allow early adoption** — Users can prepare for theme support
+
+## Using Without Theme Support
+
+If your agent doesn't recognize the `gentleman-kanagawa` theme:
+
+1. The setting is harmless — it won't break anything
+2. You can manually set a different theme in `settings.json`
+3. The theme component can be skipped:
+
+```bash
+gentle-ai install --agent claude-code --preset custom --component engram,sdd,skills
+# Omit 'theme' to skip it
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Components Overview" icon="grid" href="/components/overview">
+    Back to all components
+  </Card>
+  
+  <Card title="Persona Component" icon="user" href="/components/persona">
+    Configure your agent's behavior mode
+  </Card>
+</CardGroup>

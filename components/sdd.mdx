@@ -1,0 +1,215 @@
+---
+title: SDD Component
+description: Spec-Driven Development workflow for AI coding agents
+---
+
+The SDD (Spec-Driven Development) component brings a structured, 9-phase development workflow to your AI coding agents. It teaches agents to plan before coding, write specs, and verify implementations.
+
+## What Is SDD?
+
+SDD is a development methodology that prioritizes:
+
+1. **Plan before code** — Understand the problem, explore the codebase, propose solutions
+2. **Write specs first** — Document requirements, acceptance criteria, edge cases
+3. **Design then implement** — Make architecture decisions, then write code
+4. **Verify against specs** — Test that implementation matches requirements
+
+**Before SDD**: "Just make this feature work"  
+**After SDD**: "Let's explore the codebase, write a spec, design the solution, then implement"
+
+## The 9-Phase Process
+
+The SDD workflow consists of 9 phases:
+
+<Steps>
+  <Step title="Init">
+    Bootstrap SDD context in a project. Creates `.sdd/` directory structure.
+  </Step>
+  
+  <Step title="Explore">
+    Investigate the codebase before committing to a change. Understand existing patterns, dependencies, and constraints.
+  </Step>
+  
+  <Step title="Propose">
+    Create a change proposal with intent, scope, and high-level approach.
+  </Step>
+  
+  <Step title="Spec">
+    Write detailed specifications with requirements, acceptance criteria, and edge cases.
+  </Step>
+  
+  <Step title="Design">
+    Technical design with architecture decisions, data structures, and interfaces.
+  </Step>
+  
+  <Step title="Tasks">
+    Break down the design into concrete implementation tasks.
+  </Step>
+  
+  <Step title="Apply">
+    Implement tasks following specs and design decisions.
+  </Step>
+  
+  <Step title="Verify">
+    Validate that implementation matches specs. Run tests, check acceptance criteria.
+  </Step>
+  
+  <Step title="Archive">
+    Sync delta specs to main specs and archive the completed change.
+  </Step>
+</Steps>
+
+## How It Integrates
+
+The SDD component injects multiple artifacts into your agent:
+
+### 1. System Prompt Orchestrator
+
+Injects the SDD orchestrator instructions into your agent's system prompt:
+
+- **Claude Code**: Injected as markdown section in `~/.claude/system-prompt.md`
+- **OpenCode**: Injected in `~/.config/opencode/AGENTS.md` and registered as agent `sdd-orchestrator`
+- **Other agents**: Appended to system prompt file
+
+From `inject.go:35`:
+
+```go
+switch adapter.SystemPromptStrategy() {
+case model.StrategyMarkdownSections:
+    // Inject SDD orchestrator as markdown section
+case model.StrategyFileReplace:
+    // Append SDD orchestrator to existing content
+}
+```
+
+### 2. Slash Commands (OpenCode Only)
+
+For OpenCode, writes slash commands to `~/.config/opencode/commands/`:
+
+- `/sdd-init` — Initialize SDD context
+- `/sdd-new <change-name>` — Start a new SDD change
+- `/sdd-continue <change-name>` — Continue next pending artifact
+- `/sdd-ff <change-name>` — Generate all planning artifacts (fast-forward)
+- `/sdd-apply <change-name>` — Implement tasks
+- `/sdd-verify <change-name>` — Verify implementation
+- `/sdd-archive <change-name>` — Archive completed change
+
+From `commands.go:9`:
+
+```go
+func OpenCodeCommands() []OpenCodeCommand {
+    return []OpenCodeCommand{
+        {Name: "sdd-init", Description: "Initialize SDD context", Body: "/sdd-init"},
+        {Name: "sdd-new", Description: "Start a new SDD change", Body: "/sdd-new ${change-name}"},
+        // ... 5 more commands
+    }
+}
+```
+
+### 3. SDD Skill Files
+
+Writes 9 SDD skill files to the agent's skills directory:
+
+- `sdd-init/SKILL.md`
+- `sdd-explore/SKILL.md`
+- `sdd-propose/SKILL.md`
+- `sdd-spec/SKILL.md`
+- `sdd-design/SKILL.md`
+- `sdd-tasks/SKILL.md`
+- `sdd-apply/SKILL.md`
+- `sdd-verify/SKILL.md`
+- `sdd-archive/SKILL.md`
+
+Plus 3 shared convention files:
+
+- `_shared/persistence-contract.md`
+- `_shared/engram-convention.md`
+- `_shared/openspec-convention.md`
+
+### 4. Agent Definition (OpenCode)
+
+For OpenCode, merges the `sdd-orchestrator` agent definition into `opencode.json`:
+
+```json
+{
+  "agent": {
+    "sdd-orchestrator": {
+      "mode": "all",
+      "description": "Gentleman personality + SDD delegate-only orchestrator",
+      "prompt": "{file:./AGENTS.md}",
+      "tools": {
+        "read": true,
+        "write": true,
+        "edit": true,
+        "bash": true
+      }
+    }
+  }
+}
+```
+
+This ensures `/sdd-*` commands reference a valid agent definition.
+
+## Post-Injection Verification
+
+The SDD component verifies:
+
+1. **OpenCode agent definition** — Checks that `sdd-orchestrator` is present in `opencode.json`
+2. **Skill files written** — Validates that `sdd-init`, `sdd-apply`, `sdd-verify` exist and are non-empty
+
+From `inject.go:157`:
+
+```go
+if adapter.Agent() == model.AgentOpenCode {
+    settingsData, err := os.ReadFile(settingsPath)
+    if !strings.Contains(string(settingsData), `"sdd-orchestrator"`) {
+        return fmt.Errorf("OpenCode /sdd-* commands will fail")
+    }
+}
+```
+
+## Using SDD
+
+### For OpenCode Users
+
+Use slash commands:
+
+```bash
+/sdd-new add-user-authentication
+/sdd-continue add-user-authentication
+/sdd-apply add-user-authentication
+/sdd-verify add-user-authentication
+/sdd-archive add-user-authentication
+```
+
+### For Other Agents
+
+Use the skill system:
+
+```
+@skill sdd-init
+@skill sdd-explore
+@skill sdd-propose What if we added user authentication?
+```
+
+## Implementation Details
+
+The SDD component is implemented in:
+
+- `internal/components/sdd/inject.go` — System prompt, skills, and commands injection
+- `internal/components/sdd/commands.go` — OpenCode slash command definitions
+- `assets/skills/sdd-*/SKILL.md` — Embedded skill files for each phase
+- `assets/generic/sdd-orchestrator.md` — Generic SDD orchestrator content
+- `assets/claude/sdd-orchestrator.md` — Claude-specific SDD orchestrator
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Skills Component" icon="book" href="/components/skills">
+    Learn about the curated skill library
+  </Card>
+  
+  <Card title="Engram Component" icon="brain" href="/components/engram">
+    Understand persistent memory integration
+  </Card>
+</CardGroup>

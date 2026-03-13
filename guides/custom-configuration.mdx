@@ -1,0 +1,348 @@
+---
+title: Custom Configuration
+description: Fine-grained control over components, skills, and persona
+---
+
+## Overview
+
+The `custom` preset gives you full control over which components and skills are installed. Use this when the standard presets don't match your needs.
+
+## Using --preset custom
+
+When using `--preset custom`, you must explicitly specify components and skills:
+
+```bash
+gentle-ai install \
+  --agent claude-code \
+  --preset custom \
+  --component engram,sdd,skills \
+  --skill go-testing,sdd-init \
+  --persona gentleman
+```
+
+Without `--component` and `--skill` flags, the custom preset installs nothing.
+
+## Picking Individual Components
+
+### Available Components
+
+| Component | ID | Dependencies | Description |
+|-----------|-----|--------------|-------------|
+| Engram | `engram` | None | Persistent cross-session memory via MCP |
+| SDD | `sdd` | `engram` | Spec-Driven Development workflow (9 phases) |
+| Skills | `skills` | `sdd` | Curated coding skill library |
+| Context7 | `context7` | None | MCP server for live framework/library docs |
+| Persona | `persona` | None | Gentleman, neutral, or custom behavior mode |
+| Permissions | `permissions` | None | Security-first defaults and guardrails |
+| GGA | `gga` | None | Gentleman Guardian Angel — AI provider switcher |
+| Theme | `theme` | None | Gentleman Kanagawa theme overlay |
+
+### Dependency Resolution
+
+The dependency resolver automatically includes required components:
+
+```bash
+# You specify: skills
+# Resolver adds: sdd (required by skills), engram (required by sdd)
+gentle-ai install \
+  --agent opencode \
+  --preset custom \
+  --component skills
+```
+
+Dry-run output:
+```
+Components order: engram,sdd,skills
+Auto-added dependencies: engram,sdd
+```
+
+### TUI Component Picker
+
+In the TUI, selecting `custom` preset shows a checkbox list:
+
+```
+Select Components
+
+[ ] engram      Persistent cross-session memory
+[ ] sdd         Spec-Driven Development workflow
+[x] skills      Curated coding skill library
+[ ] context7    MCP server for live documentation
+[ ] persona     Gentleman/neutral/custom behavior
+[ ] permissions Security-first defaults
+[ ] gga         AI provider switcher
+[ ] theme       Gentleman Kanagawa theme
+
+> Continue
+  Back
+```
+
+Use `space` or `enter` to toggle components. Press **Continue** to proceed.
+
+## Picking Individual Skills
+
+Skills are only installed if you include the `skills` component.
+
+### Available Skills
+
+#### SDD (Spec-Driven Development)
+
+| Skill | ID | Description |
+|-------|-----|-------------|
+| SDD Init | `sdd-init` | Bootstrap SDD context in a project |
+| SDD Explore | `sdd-explore` | Investigate codebase before committing to a change |
+| SDD Propose | `sdd-propose` | Create change proposal with intent, scope, approach |
+| SDD Spec | `sdd-spec` | Write specifications with requirements and scenarios |
+| SDD Design | `sdd-design` | Technical design with architecture decisions |
+| SDD Tasks | `sdd-tasks` | Break down a change into implementation tasks |
+| SDD Apply | `sdd-apply` | Implement tasks following specs and design |
+| SDD Verify | `sdd-verify` | Validate implementation matches specs |
+| SDD Archive | `sdd-archive` | Sync delta specs to main specs and archive |
+
+#### Foundation
+
+| Skill | ID | Description |
+|-------|-----|-------------|
+| Go Testing | `go-testing` | Go testing patterns including Bubbletea TUI testing |
+| Skill Creator | `skill-creator` | Create new AI agent skills following the Agent Skills spec |
+
+### Specifying Skills
+
+```bash
+# Install only specific SDD skills
+gentle-ai install \
+  --agent claude-code \
+  --preset custom \
+  --component skills \
+  --skill sdd-init,sdd-propose,sdd-spec,sdd-apply
+
+# Install foundation skills only
+gentle-ai install \
+  --agent opencode \
+  --preset custom \
+  --component skills \
+  --skill go-testing,skill-creator
+
+# Mix SDD and foundation skills
+gentle-ai install \
+  --agent gemini-cli \
+  --preset custom \
+  --component skills \
+  --skill sdd-init,sdd-explore,go-testing
+```
+
+### Default Skills by Preset
+
+When using standard presets, skills are auto-selected:
+
+- **full-gentleman:** All 11 skills (9 SDD + 2 foundation)
+- **ecosystem-only:** Foundation skills only (`go-testing`, `skill-creator`)
+- **minimal:** No skills (skills component not included)
+
+## Custom Persona
+
+The `persona` component supports three modes:
+
+### Gentleman (Default)
+
+Teaching-oriented mentor persona that:
+- Explains the "why" behind decisions
+- Pushes back on bad practices
+- Provides context before solving
+- Uses encouraging but honest tone
+
+```bash
+gentle-ai install \
+  --agent claude-code \
+  --preset custom \
+  --component persona \
+  --persona gentleman
+```
+
+### Neutral
+
+Clean, professional tone with:
+- No personality overlay
+- Direct, factual responses
+- Minimal commentary
+- Pure technical focus
+
+```bash
+gentle-ai install \
+  --agent opencode \
+  --preset custom \
+  --component persona \
+  --persona neutral
+```
+
+### Custom
+
+Bring your own persona instructions. The installer skips writing persona files, letting you manually configure:
+
+```bash
+gentle-ai install \
+  --agent gemini-cli \
+  --preset custom \
+  --component persona \
+  --persona custom
+```
+
+Then manually edit the agent's system prompt file:
+- **Claude Code:** `~/.claude/system_instructions.md`
+- **OpenCode:** `~/.config/opencode/instructions.md`
+- **Gemini CLI:** `~/.gemini/system_instructions.md`
+
+## Configuration Examples
+
+### Memory + Documentation Only
+
+```bash
+gentle-ai install \
+  --agent claude-code,opencode \
+  --preset custom \
+  --component engram,context7
+```
+
+This gives you:
+- Persistent memory (Engram MCP server)
+- Live documentation (Context7 MCP server)
+- No workflow (SDD), skills, persona, or theme
+
+### SDD Workflow + Selected Skills
+
+```bash
+gentle-ai install \
+  --agent cursor \
+  --preset custom \
+  --component sdd,skills \
+  --skill sdd-init,sdd-explore,sdd-propose,sdd-spec,sdd-apply,sdd-verify
+```
+
+This installs:
+- Engram (auto-added, required by SDD)
+- SDD orchestrator in system prompt
+- 6 SDD skills (not all 9)
+- No persona, permissions, or theme
+
+### Security + Persona Only
+
+```bash
+gentle-ai install \
+  --agent vscode-copilot \
+  --preset custom \
+  --component persona,permissions \
+  --persona gentleman
+```
+
+This configures:
+- Gentleman persona in system prompt/output styles
+- Permission guardrails in settings.json
+- No memory, workflow, or skills
+
+### Everything Except Theme
+
+```bash
+gentle-ai install \
+  --agent claude-code \
+  --preset custom \
+  --component engram,sdd,skills,context7,persona,permissions,gga \
+  --skill sdd-init,sdd-explore,sdd-propose,sdd-spec,sdd-design,sdd-tasks,sdd-apply,sdd-verify,sdd-archive,go-testing,skill-creator \
+  --persona gentleman
+```
+
+This is equivalent to `full-gentleman` preset, minus the `theme` component.
+
+### Minimal + GGA
+
+```bash
+gentle-ai install \
+  --agent opencode,gemini-cli \
+  --preset custom \
+  --component engram,gga
+```
+
+This installs:
+- Engram memory
+- GGA AI provider switcher
+- No workflow, skills, persona, or security
+
+## Validation Rules
+
+### Required Flags with Custom Preset
+
+When using `--preset custom`, you must specify at least one component:
+
+```bash
+# ✅ Valid
+gentle-ai install --agent claude-code --preset custom --component engram
+
+# ❌ Invalid (no components specified)
+gentle-ai install --agent claude-code --preset custom
+```
+
+### Skills Require Skills Component
+
+Skills are ignored unless the `skills` component is included:
+
+```bash
+# ✅ Valid (skills component + skill IDs)
+gentle-ai install \
+  --agent opencode \
+  --preset custom \
+  --component skills \
+  --skill go-testing
+
+# ⚠️ Skills ignored (no skills component)
+gentle-ai install \
+  --agent opencode \
+  --preset custom \
+  --component engram \
+  --skill go-testing
+```
+
+### Unknown Components Fail Immediately
+
+```bash
+# ❌ Invalid component ID
+gentle-ai install \
+  --agent claude-code \
+  --preset custom \
+  --component fake-component
+
+# Error: unknown component "fake-component"
+```
+
+## Dry-Run Testing
+
+Always test custom configurations with `--dry-run` first:
+
+```bash
+gentle-ai install --dry-run \
+  --agent claude-code \
+  --preset custom \
+  --component skills \
+  --skill sdd-init,sdd-apply
+```
+
+Output:
+```
+AI Gentle Stack dry-run
+=====================
+Agents: claude-code
+Persona: gentleman
+Preset: custom
+Components order: engram,sdd,skills
+Auto-added dependencies: engram,sdd
+Platform decision: os=darwin distro=n/a package-manager=brew status=supported
+Prepare steps: 2
+Apply steps: 4
+```
+
+This shows that `engram` and `sdd` were auto-added as dependencies of `skills`.
+
+## Next Steps
+
+After installation:
+1. Restart your AI agent to load new configs
+2. If you installed GGA, run `gga init` and `gga install` in each project repo
+3. Test memory persistence by asking your agent to remember something across sessions
+4. Invoke SDD skills with `/sdd-init`, `/sdd-explore`, etc. (OpenCode) or via chat prompts

@@ -1,0 +1,366 @@
+---
+title: Architecture
+description: Technical architecture of Gentle AI — from project structure to runtime execution
+---
+
+## Project Structure
+
+Gentle AI follows a clean architecture pattern with clear separation of concerns:
+
+```
+cmd/gentle-ai/             CLI entrypoint
+internal/
+  app/                     Command dispatch + runtime wiring
+  model/                   Domain types (agents, components, skills, presets, personas)
+  catalog/                 Registry definitions (agents, skills, components)
+  system/                  OS/distro detection, dependency checks, platform guards
+  cli/                     Install flags, validation, orchestration, dry-run
+  planner/                 Dependency graph, resolution, ordering, review payloads
+  installcmd/              Profile-aware command resolver (brew/apt/pacman/winget/go install)
+  pipeline/                Staged execution + rollback orchestration
+  backup/                  Config snapshot + restore
+  assets/                  Embedded skill files + persona templates
+  components/              Per-component install/inject logic
+    engram/  sdd/  skills/  mcp/  persona/  theme/  permissions/  gga/
+    filemerge/             Marker-based file merging (inject without clobbering)
+  agents/                  Agent adapters (config strategy per agent)
+    claude/  opencode/  gemini/  cursor/  vscode/
+  verify/                  Post-apply health checks + reporting
+  tui/                     Bubbletea TUI (Rose Pine theme)
+    styles/  screens/
+scripts/                   Installer scripts (bash + PowerShell)
+e2e/                       Docker-based E2E tests (Ubuntu + Arch)
+testdata/                  Golden test fixtures
+```
+
+### Key Directories
+
+<AccordionGroup>
+  <Accordion title="model/ — Domain Types">
+    Core domain types that represent the business logic:
+    
+    - `AgentID` — Enum of supported agents (claude-code, opencode, gemini-cli, cursor, vscode-copilot)
+    - `ComponentID` — Enum of ecosystem components (engram, sdd, skills, context7, persona, permissions, gga, theme)
+    - `SkillID` — Enum of available skills (9 SDD skills + foundation skills)
+    - `PersonaID` — Enum of persona modes (gentleman, neutral, custom)
+    - `PresetID` — Enum of preset configurations (full-gentleman, ecosystem-only, minimal, custom)
+    - `Selection` — User's choices: which agents, components, skills, and persona
+    - `Plan` — Execution plan with steps and status tracking
+  </Accordion>
+  
+  <Accordion title="catalog/ — Registries">
+    Static registries that define available options:
+    
+    ```go
+    // agents.go
+    var allAgents = []Agent{
+        {ID: AgentClaudeCode, Name: "Claude Code", Tier: TierFull, ConfigPath: "~/.claude"},
+        {ID: AgentOpenCode, Name: "OpenCode", Tier: TierFull, ConfigPath: "~/.config/opencode"},
+        {ID: AgentGeminiCLI, Name: "Gemini CLI", Tier: TierFull, ConfigPath: "~/.gemini"},
+        {ID: AgentCursor, Name: "Cursor", Tier: TierFull, ConfigPath: "~/.cursor"},
+        {ID: AgentVSCodeCopilot, Name: "VS Code Copilot", Tier: TierFull, ConfigPath: "~/.github"},
+    }
+    
+    // components.go
+    var mvpComponents = []Component{
+        {ID: ComponentEngram, Name: "Engram", Description: "Persistent cross-session memory"},
+        {ID: ComponentSDD, Name: "SDD", Description: "Spec-driven development workflow"},
+        {ID: ComponentSkills, Name: "Skills", Description: "Curated coding skill library"},
+        {ID: ComponentContext7, Name: "Context7", Description: "Latest framework and library docs"},
+        {ID: ComponentPersona, Name: "Persona", Description: "Gentleman, neutral or custom behavior"},
+        {ID: ComponentPermission, Name: "Permissions", Description: "Security-first defaults and guardrails"},
+        {ID: ComponentGGA, Name: "GGA", Description: "Gentleman Guardian Angel — AI provider switcher"},
+        {ID: ComponentTheme, Name: "Theme", Description: "Gentleman Kanagawa theme overlay (future)"},
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="components/ — Component Installers">
+    Each component has its own installer package:
+    
+    - `engram/` — Installs Engram binary, configures plugins for each agent
+    - `sdd/` — Copies SDD skill files, injects orchestrator into system prompts
+    - `skills/` — Manages skill file copying and preset resolution
+    - `mcp/` — Configures MCP servers per agent's strategy (separate files vs merged settings)
+    - `persona/` — Injects persona instructions into agent configs
+    - `permissions/` — Sets security defaults (block .env, confirm destructive git ops)
+    - `gga/` — Installs GGA binary, configures provider settings
+    - `theme/` — Applies Gentleman Kanagawa theme overlay
+    - `filemerge/` — Marker-based merging for CLAUDE.md and similar files
+  </Accordion>
+  
+  <Accordion title="agents/ — Agent Adapters">
+    Each agent has an adapter that implements agent-specific configuration:
+    
+    - `claude/` — Claude Code adapter (CLAUDE.md with markers, separate MCP files, plugins, hooks)
+    - `opencode/` — OpenCode adapter (AGENTS.md full replace, merged MCP settings, slash commands)
+    - `gemini/` — Gemini CLI adapter (system.md + settings.json merged MCP)
+    - `cursor/` — Cursor adapter (.cursorrules, mcp.json, async sub-agents)
+    - `vscode/` — VS Code Copilot adapter (User/prompts, User/mcp.json, global skills)
+    
+    Each adapter handles:
+    - System prompt strategy (markers vs replace vs append)
+    - MCP config strategy (separate files vs merged JSON)
+    - Skill file location
+    - Agent-specific features (plugins, commands, hooks)
+  </Accordion>
+</AccordionGroup>
+
+## Command Dispatch and Runtime Wiring
+
+The `app/` package coordinates the entire application lifecycle:
+
+```go
+// Simplified flow
+1. Parse CLI flags → Selection
+2. Detect system state → DetectionResult
+3. Validate selection + detection → Plan
+4. Execute plan → PlanStatus
+5. Verify installation → VerifyResult
+```
+
+### Dependency Injection
+
+Gentle AI uses constructor-based dependency injection:
+
+```go
+// Each component defines its dependencies
+type EngramInstaller struct {
+    httpClient *http.Client
+    fileSystem FileSystem
+    shellExecutor ShellExecutor
+}
+
+// Runtime wiring in app/
+func NewRuntime() *Runtime {
+    fs := osFileSystem{}
+    shell := realShellExecutor{}
+    http := &http.Client{Timeout: 30 * time.Second}
+    
+    return &Runtime{
+        engramInstaller: engram.NewInstaller(http, fs, shell),
+        ggaInstaller: gga.NewInstaller(http, fs, shell),
+        skillsInstaller: skills.NewInstaller(fs),
+        // ...
+    }
+}
+```
+
+This enables:
+- **Testability** — Mock dependencies for unit tests
+- **Modularity** — Components are independent
+- **Extensibility** — New agents or components plug in easily
+
+## Pipeline: Staged Execution
+
+The `pipeline/` package orchestrates installation in stages with rollback protection:
+
+```go
+type Stage struct {
+    ID       string
+    Name     string
+    Execute  func(context.Context) error
+    Rollback func(context.Context) error
+}
+
+type Pipeline struct {
+    stages []Stage
+}
+
+func (p *Pipeline) Run(ctx context.Context) error {
+    completed := []Stage{}
+    
+    for _, stage := range p.stages {
+        if err := stage.Execute(ctx); err != nil {
+            // Rollback completed stages in reverse order
+            for i := len(completed) - 1; i >= 0; i-- {
+                _ = completed[i].Rollback(ctx)
+            }
+            return fmt.Errorf("stage %s failed: %w", stage.Name, err)
+        }
+        completed = append(completed, stage)
+    }
+    
+    return nil
+}
+```
+
+### Stage Order
+
+1. **Backup** — Snapshot existing configs to `~/.gentle-ai-backup-TIMESTAMP/`
+2. **Dependencies** — Install Homebrew, Node.js, git as needed
+3. **Core Components** — Install Engram, GGA binaries
+4. **Agent Configuration** — For each agent:
+   - Copy skills
+   - Inject system prompt
+   - Configure MCP
+   - Apply persona
+   - Set permissions
+5. **Verification** — Health checks on all components
+
+<Info>
+If any stage fails, the pipeline automatically rolls back completed stages to restore the system to its original state.
+</Info>
+
+## Component Install Logic
+
+Each component implements the `ComponentInstaller` interface:
+
+```go
+type ComponentInstaller interface {
+    // Install installs the component for the given selection
+    Install(ctx context.Context, selection model.Selection) error
+    
+    // Verify checks if the component is correctly installed
+    Verify(ctx context.Context) error
+    
+    // Rollback removes the component's changes
+    Rollback(ctx context.Context) error
+}
+```
+
+### Example: Engram Installation
+
+```go
+func (e *EngramInstaller) Install(ctx context.Context, selection model.Selection) error {
+    // 1. Install Engram binary (Homebrew or direct download)
+    if err := e.installBinary(ctx); err != nil {
+        return err
+    }
+    
+    // 2. Start Engram server
+    if err := e.startServer(ctx); err != nil {
+        return err
+    }
+    
+    // 3. Configure auto-start (launchd on macOS, systemd on Linux)
+    if err := e.configureAutostart(ctx); err != nil {
+        return err
+    }
+    
+    // 4. For each selected agent, configure Engram integration
+    for _, agentID := range selection.Agents {
+        adapter := e.getAgentAdapter(agentID)
+        if err := adapter.ConfigureEngram(ctx); err != nil {
+            return fmt.Errorf("configuring engram for %s: %w", agentID, err)
+        }
+    }
+    
+    return nil
+}
+```
+
+## Agent Adapters
+
+Agent adapters handle the configuration differences between AI agents:
+
+### System Prompt Strategy
+
+```go
+type SystemPromptStrategy int
+
+const (
+    // StrategyMarkdownSections uses <!-- gentle-ai:ID --> markers
+    // (Claude Code CLAUDE.md)
+    StrategyMarkdownSections SystemPromptStrategy = iota
+    
+    // StrategyFileReplace replaces the entire file
+    // (OpenCode AGENTS.md)
+    StrategyFileReplace
+    
+    // StrategyAppendToFile appends to existing content
+    StrategyAppendToFile
+)
+```
+
+#### Marker-Based Merging (Claude Code)
+
+```markdown
+<!-- gentle-ai:persona -->
+You are the Gentleman, a senior architect and mentor...
+<!-- /gentle-ai:persona -->
+
+<!-- gentle-ai:sdd-orchestrator -->
+## SDD Workflow
+When the user requests a feature...
+<!-- /gentle-ai:sdd-orchestrator -->
+```
+
+The `filemerge/` package:
+- Finds existing marker pairs
+- Replaces content between markers
+- Preserves user content outside markers
+- Creates markers if they don't exist
+
+### MCP Strategy
+
+```go
+type MCPStrategy int
+
+const (
+    // StrategySeparateMCPFiles — one JSON per server
+    // (Claude Code: ~/.claude/mcp/context7.json)
+    StrategySeparateMCPFiles MCPStrategy = iota
+    
+    // StrategyMergeIntoSettings — merge into settings.json
+    // (OpenCode, Gemini CLI)
+    StrategyMergeIntoSettings
+    
+    // StrategyMCPConfigFile — dedicated mcp.json
+    // (Cursor: ~/.cursor/mcp.json)
+    StrategyMCPConfigFile
+)
+```
+
+### Adapter Interface
+
+```go
+type AgentAdapter interface {
+    // ConfigPath returns the agent's config directory
+    ConfigPath() string
+    
+    // SystemPromptStrategy returns how to inject system prompts
+    SystemPromptStrategy() SystemPromptStrategy
+    
+    // MCPStrategy returns how to configure MCP servers
+    MCPStrategy() MCPStrategy
+    
+    // SkillsDir returns where skill files should be copied
+    SkillsDir() string
+    
+    // ConfigureComponent configures a specific component for this agent
+    ConfigureComponent(ctx context.Context, component ComponentID) error
+}
+```
+
+## Testing
+
+Gentle AI has comprehensive test coverage across multiple layers:
+
+- **26 test packages** across the codebase
+- **260+ test functions** covering all agent adapters, components, and system detection
+- **78 E2E test functions** running in Docker containers (Ubuntu + Arch)
+- **17 golden files** for snapshot testing component output
+
+### Test Structure
+
+```bash
+# Unit tests
+go test ./...
+
+# Docker E2E (Ubuntu + Arch, requires Docker)
+RUN_FULL_E2E=1 RUN_BACKUP_TESTS=1 ./e2e/docker-test.sh
+
+# Dry-run smoke test
+gentle-ai install --dry-run --agent claude-code --preset minimal
+```
+
+<CardGroup cols={2}>
+  <Card title="What It Does" icon="lightbulb" href="/concepts/what-it-does">
+    Return to the overview of what Gentle AI does
+  </Card>
+  
+  <Card title="Presets" icon="box-check" href="/concepts/presets">
+    Learn about preset configurations
+  </Card>
+</CardGroup>

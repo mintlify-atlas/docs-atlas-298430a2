@@ -1,0 +1,117 @@
+---
+title: Platform Support Overview
+description: Cross-platform compatibility and installation methods for Gentle AI
+---
+
+Gentle AI supports macOS, Linux, and Windows with multiple installation methods tailored to each platform.
+
+## Supported Platforms
+
+| Platform | Package Manager | Status |
+|----------|----------------|---------|
+| macOS (Apple Silicon + Intel) | Homebrew | Supported |
+| Linux (Ubuntu/Debian) | apt | Supported |
+| Linux (Arch) | pacman | Supported |
+| Windows 10/11 | winget | Supported |
+
+## Installation Methods
+
+Gentle AI provides multiple installation options with automatic platform detection:
+
+### 1. Quick Install Scripts
+
+The fastest way to get started. Downloads the latest pre-built binary from GitHub Releases:
+
+<CodeGroup>
+```bash macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash
+```
+
+```powershell Windows
+irm https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.ps1 | iex
+```
+</CodeGroup>
+
+### 2. Package Managers
+
+#### Homebrew (macOS / Linux)
+
+```bash
+brew tap Gentleman-Programming/homebrew-tap
+brew install gentle-ai
+```
+
+#### winget (Windows)
+
+Coming soon — currently use the PowerShell installer or Go install method.
+
+### 3. Go Install
+
+For any platform with Go 1.24+:
+
+```bash
+go install github.com/gentleman-programming/gentle-ai/cmd/gentle-ai@latest
+```
+
+### 4. Pre-built Binaries
+
+Download release binaries directly from [GitHub Releases](https://github.com/Gentleman-Programming/gentle-ai/releases).
+
+Release binaries are built for:
+- **OS**: `linux`, `darwin`, `windows`
+- **Arch**: `amd64`, `arm64`
+
+Archive naming: `gentle-ai_<version>_<os>_<arch>.tar.gz` (or `.zip` on Windows)
+
+Examples:
+- `gentle-ai_1.0.0_darwin_arm64.tar.gz`
+- `gentle-ai_1.0.0_linux_amd64.tar.gz`
+- `gentle-ai_1.0.0_windows_amd64.zip`
+
+## Derivative Distribution Detection
+
+On Linux, Gentle AI detects derivative distributions via the `ID_LIKE` field in `/etc/os-release`:
+
+- **Ubuntu-based**: Linux Mint, Pop!_OS, elementary OS → uses `apt`
+- **Debian-based**: Raspbian, Kali → uses `apt`
+- **Arch-based**: Manjaro, EndeavourOS, Garuda → uses `pacman`
+
+If Homebrew is detected on Linux (regardless of distro), it will be used as the package manager.
+
+## Prerequisites
+
+Gentle AI auto-detects and provides platform-specific install hints for:
+
+| Tool | Required | Min Version | Purpose |
+|------|----------|-------------|----------|
+| git | Yes | any | Cloning repositories |
+| curl | Yes | any | Downloading resources |
+| node | Yes | 18.0.0+ | Running MCP servers |
+| npm | Yes | any | Installing MCP dependencies |
+| brew | No (macOS) | any | Package management |
+| go | No | any | Building from source |
+
+### Automatic Dependency Installation
+
+The TUI installer can automatically install missing dependencies using the appropriate package manager:
+
+- **macOS**: `brew install <package>`
+- **Ubuntu/Debian**: `sudo apt-get install -y <package>`
+- **Arch**: `sudo pacman -S --noconfirm <package>`
+- **Windows**: `winget install <package>`
+
+## Platform-Specific Details
+
+For detailed platform-specific information:
+
+<CardGroup cols={3}>
+  <Card title="macOS" icon="apple" href="/platforms/macos">
+    Apple Silicon and Intel support
+  </Card>
+  <Card title="Linux" icon="linux" href="/platforms/linux">
+    Ubuntu, Debian, and Arch support
+  </Card>
+  <Card title="Windows" icon="windows" href="/platforms/windows">
+    Windows 10/11 support
+  </Card>
+</CardGroup>

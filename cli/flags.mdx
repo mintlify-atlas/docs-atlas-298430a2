@@ -1,0 +1,289 @@
+---
+title: "CLI Flags"
+description: "Complete reference for gentle-ai command-line flags"
+---
+
+## Overview
+
+All flags are optional. Running `gentle-ai` without flags launches the interactive TUI.
+
+## Flags Reference
+
+| Flag | Type | Description |
+|------|------|-------------|
+| `--agent`, `--agents` | string | Agents to configure (comma-separated) |
+| `--component`, `--components` | string | Components to install (comma-separated) |
+| `--skill`, `--skills` | string | Skills to install (comma-separated) |
+| `--persona` | string | Persona mode: `gentleman`, `neutral`, `custom` |
+| `--preset` | string | Preset: `full-gentleman`, `ecosystem-only`, `minimal`, `custom` |
+| `--dry-run` | boolean | Preview install plan without executing changes |
+| `--version`, `-v` | boolean | Print version and exit |
+
+## Flag Details
+
+### --agent, --agents
+
+Specify which AI agents to configure. Accepts comma-separated values.
+
+**Valid agent IDs:**
+- `claude-code` — Claude Code
+- `opencode` — OpenCode
+- `gemini-cli` — Gemini CLI
+- `cursor` — Cursor
+- `vscode-copilot` — VS Code Copilot
+
+**Examples:**
+```bash
+# Single agent
+gentle-ai install --agent claude-code --preset full-gentleman
+
+# Multiple agents
+gentle-ai install --agent claude-code,opencode --preset full-gentleman
+
+# All agents
+gentle-ai install --agent claude-code,opencode,gemini-cli,cursor,vscode-copilot --preset ecosystem-only
+```
+
+**Behavior:**
+- If omitted, TUI prompts for agent selection
+- Invalid agent IDs cause validation error
+- Agents are configured in parallel during install
+
+### --component, --components
+
+Manually select components to install. Use with `--preset custom` or omit preset entirely.
+
+**Valid component IDs:**
+- `engram` — Persistent cross-session memory
+- `sdd` — Spec-Driven Development workflow
+- `skills` — Curated coding skill library
+- `context7` — MCP server for live framework/library docs
+- `persona` — Gentleman, neutral, or custom behavior
+- `permissions` — Security-first defaults and guardrails
+- `gga` — Gentleman Guardian Angel AI provider switcher
+- `theme` — Gentleman Kanagawa theme overlay
+
+**Examples:**
+```bash
+# Minimal custom config
+gentle-ai install --agent claude-code --component engram,persona
+
+# Full custom config
+gentle-ai install --agent opencode --component engram,sdd,skills,context7,persona,permissions,gga
+```
+
+**Behavior:**
+- If both `--preset` and `--component` provided, `--component` takes precedence
+- Components are installed in dependency order (e.g., skills depends on sdd)
+- Invalid component IDs cause validation error
+
+### --skill, --skills
+
+Manually select which skills to install. Requires `--component skills` or a preset that includes skills.
+
+**Valid skill IDs:**
+
+**SDD Skills (9):**
+- `sdd-init` — Bootstrap SDD context in a project
+- `sdd-explore` — Investigate codebase before committing to a change
+- `sdd-propose` — Create change proposal with intent, scope, approach
+- `sdd-spec` — Write specifications with requirements and scenarios
+- `sdd-design` — Technical design with architecture decisions
+- `sdd-tasks` — Break down a change into implementation tasks
+- `sdd-apply` — Implement tasks following specs and design
+- `sdd-verify` — Validate implementation matches specs
+- `sdd-archive` — Sync delta specs to main specs and archive
+
+**Foundation Skills (2):**
+- `go-testing` — Go testing patterns including Bubbletea TUI testing
+- `skill-creator` — Create new AI agent skills following the Agent Skills spec
+
+**Examples:**
+```bash
+# Install specific skills
+gentle-ai install --agent claude-code --component skills --skill go-testing,skill-creator
+
+# SDD skills only
+gentle-ai install --agent opencode --component skills --skill sdd-init,sdd-explore,sdd-propose,sdd-spec,sdd-design,sdd-tasks,sdd-apply,sdd-verify,sdd-archive
+```
+
+**Behavior:**
+- If `--skill` omitted, skills are derived from preset (see [Presets](/cli/presets))
+- Invalid skill IDs cause validation error
+- Skills are written to each agent's skills directory (e.g., `~/.claude/skills/`)
+
+### --persona
+
+Set the agent's behavior and teaching mode.
+
+**Valid persona IDs:**
+- `gentleman` — Teaching-oriented mentor; pushes back on bad practices, explains the why
+- `neutral` — Clean, professional tone; no personality, just facts
+- `custom` — No changes to system prompt; bring your own persona
+
+**Examples:**
+```bash
+# Gentleman persona (default with full-gentleman preset)
+gentle-ai install --agent claude-code --preset full-gentleman
+
+# Neutral persona
+gentle-ai install --agent opencode --component persona --persona neutral
+
+# Custom persona (no injection)
+gentle-ai install --agent cursor --component persona --persona custom
+```
+
+**Behavior:**
+- Default: `gentleman` (when using presets)
+- `custom` persona does NOT modify system prompt files
+- Gentleman persona includes output-styles for Claude Code
+- See [Persona Modes](/cli/persona-modes) for details
+
+### --preset
+
+Use a pre-defined component and skill bundle.
+
+**Valid preset IDs:**
+- `full-gentleman` — All components + all skills + gentleman persona
+- `ecosystem-only` — All components + P0 skills + gentleman persona
+- `minimal` — Engram + Persona + Permissions only
+- `custom` — Manual component and skill selection
+
+**Examples:**
+```bash
+# Full Gentleman (recommended)
+gentle-ai install --agent claude-code,opencode --preset full-gentleman
+
+# Ecosystem Only (lighter)
+gentle-ai install --agent cursor --preset ecosystem-only
+
+# Minimal (memory only)
+gentle-ai install --agent gemini-cli --preset minimal
+
+# Custom (manual)
+gentle-ai install --preset custom --agent claude-code --component engram,skills --skill go-testing
+```
+
+**Behavior:**
+- See [Presets](/cli/presets) for what each preset includes
+- `--preset custom` requires explicit `--component` and `--skill` flags
+
+### --dry-run
+
+Preview the install plan without executing any changes. No files are modified.
+
+**Examples:**
+```bash
+# Preview full install
+gentle-ai install --dry-run --agent claude-code,opencode --preset full-gentleman
+
+# Preview custom config
+gentle-ai install --dry-run --agent cursor --component engram,sdd --persona neutral
+```
+
+**Output includes:**
+- Selected agents
+- Selected preset (if any)
+- Persona mode
+- Resolved components (in dependency order)
+- Resolved skills
+- Platform detection results
+- Dependency status (missing tools)
+
+**Behavior:**
+- No backups created
+- No files modified
+- No binaries installed
+- Useful for CI/CD validation and testing
+
+### --version, -v
+
+Print the version and exit immediately.
+
+**Examples:**
+```bash
+gentle-ai --version
+gentle-ai -v
+```
+
+**Output format:**
+```
+gentle-ai version v1.2.3 (commit abc1234) built on 2026-03-13T12:00:00Z
+```
+
+## Flag Value Formats
+
+### Comma-Separated Lists
+
+All list flags (`--agent`, `--component`, `--skill`) accept comma-separated values with optional spaces:
+
+**Valid formats:**
+```bash
+# No spaces
+--agent claude-code,opencode
+
+# Spaces after commas (trimmed automatically)
+--agent claude-code, opencode, gemini-cli
+
+# Mix of both
+--component engram,sdd, skills,context7
+```
+
+**Not supported:**
+```bash
+# Multiple --agent flags (only last value is used)
+--agent claude-code --agent opencode  # Only opencode is used
+
+# Quoted lists (parsed as single value)
+--agent "claude-code,opencode"  # Treated as single malformed ID
+```
+
+### Boolean Flags
+
+Boolean flags (`--dry-run`) do not accept values:
+
+**Valid:**
+```bash
+gentle-ai install --dry-run --agent claude-code
+```
+
+**Invalid:**
+```bash
+gentle-ai install --dry-run=true --agent claude-code  # Syntax error
+gentle-ai install --dry-run true --agent claude-code  # "true" parsed as invalid command
+```
+
+## Flag Precedence
+
+When conflicting flags are provided:
+
+1. **Component selection**: `--component` overrides `--preset`
+2. **Skill selection**: `--skill` overrides preset-derived skills
+3. **Persona**: `--persona` always respected (no preset override)
+
+**Example:**
+```bash
+# This uses --component, ignoring full-gentleman's component list
+# But still uses full-gentleman's skill list (all 11 skills)
+gentle-ai install --agent claude-code --preset full-gentleman --component engram,skills
+```
+
+## Validation
+
+The CLI validates all flags before execution:
+
+**Validation errors:**
+- Unknown agent ID
+- Unknown component ID
+- Unknown skill ID
+- Unknown persona ID
+- Unknown preset ID
+- Conflicting flags (e.g., `--preset custom` without `--component`)
+- Invalid flag syntax
+
+**Example error:**
+```bash
+gentle-ai install --agent invalid-agent
+# Error: unknown agent ID "invalid-agent"
+# Valid agents: claude-code, opencode, gemini-cli, cursor, vscode-copilot
+```

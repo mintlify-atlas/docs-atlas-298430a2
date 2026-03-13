@@ -1,0 +1,135 @@
+---
+title: Contributing Overview
+description: Learn how to contribute to Gentle AI - project structure, development setup, and contribution guidelines
+---
+
+## Welcome Contributors
+
+Thank you for your interest in contributing to Gentle AI! This guide will help you get started with the project structure, development environment, and contribution workflow.
+
+## Project Overview
+
+Gentle AI is an **ecosystem configurator** that takes AI coding agents (Claude Code, OpenCode, Gemini CLI, Cursor, VS Code Copilot) and supercharges them with:
+
+- **Engram** - persistent cross-session memory
+- **SDD** - Spec-Driven Development workflow
+- **Skills** - curated coding patterns
+- **MCP servers** - Context7 for real-time documentation
+- **GGA** - Gentleman Guardian Angel AI provider switcher
+- **Persona & config** - security-first permissions and teaching persona
+
+## Requirements
+
+<Note>
+  Gentle AI requires **Go 1.22+** for development
+</Note>
+
+Check your Go version:
+
+```bash
+go version
+```
+
+If you need to update Go, visit [https://go.dev/dl/](https://go.dev/dl/)
+
+## Development Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Gentleman-Programming/gentle-ai.git
+cd gentle-ai
+```
+
+### 2. Install Dependencies
+
+The project uses Go modules for dependency management. Dependencies will be automatically downloaded when you build:
+
+```bash
+go mod download
+```
+
+Key dependencies:
+- **Bubbletea** (`github.com/charmbracelet/bubbletea`) - Terminal UI framework
+- **Lipgloss** (`github.com/charmbracelet/lipgloss`) - Style definitions for terminal output
+
+See `go.mod` for the complete list of dependencies.
+
+### 3. Build the Binary
+
+```bash
+go build -o gentle-ai ./cmd/gentle-ai
+```
+
+Or use `go install` to install to your `$GOPATH/bin`:
+
+```bash
+go install github.com/gentleman-programming/gentle-ai/cmd/gentle-ai@latest
+```
+
+### 4. Run the Application
+
+```bash
+./gentle-ai
+```
+
+This launches the interactive TUI that guides you through agent configuration.
+
+## Development Workflow
+
+### Making Changes
+
+1. **Create a feature branch**
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+
+2. **Make your changes** following the project's architecture patterns
+
+3. **Run tests** to ensure everything works
+   ```bash
+   go test ./...
+   ```
+
+4. **Test with dry-run** to preview changes
+   ```bash
+   ./gentle-ai install --dry-run --agent claude-code --preset minimal
+   ```
+
+5. **Commit your changes** with clear, descriptive messages
+   ```bash
+   git add .
+   git commit -m "feat: add new feature"
+   ```
+
+6. **Push and create a pull request**
+   ```bash
+   git push origin feature/your-feature-name
+   ```
+
+### Code Style
+
+- Follow standard Go conventions
+- Use `gofmt` to format your code
+- Write clear, descriptive comments
+- Keep functions focused and concise
+
+## Getting Help
+
+If you have questions or need help:
+
+- Open an [issue](https://github.com/Gentleman-Programming/gentle-ai/issues) on GitHub
+- Check existing issues for similar problems
+- Review the [Testing Guide](/development/testing) for test expectations
+- Explore the [Project Structure](/development/project-structure) to understand the codebase
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Testing Guide" icon="flask" href="/development/testing">
+    Learn how to run unit tests, E2E tests, and validate your changes
+  </Card>
+  <Card title="Project Structure" icon="folder-tree" href="/development/project-structure">
+    Understand the codebase architecture and key packages
+  </Card>
+</CardGroup>

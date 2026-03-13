@@ -1,0 +1,313 @@
+---
+title: "Components Reference"
+description: "Complete list of all Gentle AI components"
+---
+
+## Overview
+
+Components are the building blocks of the Gentle AI ecosystem. Each component provides a specific capability or integration.
+
+## All Components
+
+| Component ID | Name | Description |
+|--------------|------|-------------|
+| `engram` | Engram | Persistent cross-session memory |
+| `sdd` | SDD | Spec-Driven Development workflow (9-phase orchestrator) |
+| `skills` | Skills | Curated coding skill library |
+| `context7` | Context7 | MCP server for latest framework and library docs |
+| `persona` | Persona | Gentleman, neutral, or custom behavior mode |
+| `permissions` | Permissions | Security-first defaults and guardrails |
+| `gga` | GGA | Gentleman Guardian Angel — AI provider switcher |
+| `theme` | Theme | Gentleman Kanagawa theme overlay |
+
+## Component Details
+
+### engram
+
+**Persistent cross-session memory** for AI coding agents.
+
+**What it does:**
+- Stores conversation context, project facts, and learnings
+- Syncs memory across sessions
+- Enables agents to remember past decisions and context
+- Provides MCP server interface for memory access
+
+**What gets installed:**
+- `engram` binary (via Homebrew or `go install`)
+- MCP configuration for each agent
+- System prompt instructions for engram usage
+
+**Agent integration:**
+- Claude Code: MCP config in `~/.claude/mcp.json`
+- OpenCode: MCP config in `~/.config/opencode/mcp.json`
+- Gemini CLI: MCP config in `~/.gemini/mcp.json`
+- Cursor: MCP config merged into `~/.cursor/settings.json`
+- VS Code Copilot: MCP config in `Code/User/mcp.json`
+
+**Post-install:**
+Run `engram setup <agent>` to complete setup:
+```bash
+engram setup claude-code
+engram setup opencode
+```
+
+---
+
+### sdd
+
+**Spec-Driven Development workflow** — a 9-phase orchestrator for planning before coding.
+
+**What it does:**
+- Injects SDD orchestrator into agent system prompt
+- Provides workflow for: explore → propose → spec → design → tasks → apply → verify → archive
+- Enables sub-agent delegation for parallel task execution
+- Enforces planning before implementation
+
+**What gets installed:**
+- SDD orchestrator instructions (injected into system prompt)
+- 9 SDD skill files (sdd-init, sdd-explore, sdd-propose, sdd-spec, sdd-design, sdd-tasks, sdd-apply, sdd-verify, sdd-archive)
+- Persistence contract and engram conventions (shared files)
+- OpenSpec convention for specification format
+
+**Agent integration:**
+- System prompt injection: All agents
+- Skill files: All agents (if agent supports skills)
+- Slash commands: OpenCode only (e.g., `/sdd-init`, `/sdd-propose`)
+
+**Dependencies:**
+- Engram (recommended for persistence)
+
+---
+
+### skills
+
+**Curated coding skill library** — reusable patterns and workflows.
+
+**What it does:**
+- Installs skill files to agent's skills directory
+- Skills are invoked by name (e.g., `use the go-testing skill`)
+- Provides templates, guidelines, and examples
+- Includes both SDD skills (9) and foundation skills (2)
+
+**What gets installed:**
+- Skill files written to `~/.claude/skills/`, `~/.config/opencode/skills/`, etc.
+- Number of skills depends on preset or explicit `--skill` flag
+
+**Available skills:**
+- See [Skills Reference](/cli/skills-reference) for complete list
+
+**Agent integration:**
+- Claude Code: `~/.claude/skills/`
+- OpenCode: `~/.config/opencode/skills/`
+- Gemini CLI: `~/.gemini/agents/` (experimental)
+- Cursor: `~/.cursor/skills/`
+- VS Code Copilot: `~/.copilot/skills/`
+
+**Dependencies:**
+- SDD component (for SDD skills)
+
+---
+
+### context7
+
+**MCP server for live framework and library documentation.**
+
+**What it does:**
+- Provides real-time access to latest docs for popular frameworks
+- Queried via MCP protocol by agents
+- Eliminates need for agents to guess API signatures
+- Supports React, Vue, Next.js, Express, and more
+
+**What gets installed:**
+- MCP configuration for context7 server
+- Server endpoint configuration
+
+**Agent integration:**
+- Same strategy as engram (MCP config per agent)
+- Merged into settings.json for agents that don't support separate MCP files
+
+**Example usage:**
+```
+Agent: "Using context7, show me the latest React hooks API"
+```
+
+---
+
+### persona
+
+**Behavior and teaching mode** for agents.
+
+**What it does:**
+- Injects persona instructions into agent system prompt
+- Changes how agent communicates and teaches
+- Supports three modes: gentleman, neutral, custom
+
+**What gets installed:**
+
+**Gentleman persona:**
+- System prompt section with teaching-oriented instructions
+- Output-styles for Claude Code (`~/.claude/output-styles/gentleman.md`)
+- Settings.json update to set default output style
+
+**Neutral persona:**
+- System prompt section with professional, fact-based tone
+- No output-styles
+
+**Custom persona:**
+- No changes (user provides their own persona)
+
+**Agent integration:**
+- System prompt injection: All agents (unless custom)
+- Output-styles: Claude Code only (gentleman persona)
+
+**See also:**
+- [Persona Modes](/cli/persona-modes) for detailed behavior descriptions
+
+---
+
+### permissions
+
+**Security-first defaults and guardrails.**
+
+**What it does:**
+- Configures agent settings to deny dangerous operations by default
+- Requires explicit user approval for:
+  - File writes outside project directory
+  - Shell command execution
+  - Network requests
+  - Git operations (push, force push)
+- Prevents accidental data loss or security issues
+
+**What gets installed:**
+- Settings.json updates with permission rules
+- Deny-by-default policies
+
+**Agent integration:**
+- Merged into `settings.json` for each agent
+- Different settings schema per agent
+
+**Example settings (conceptual):**
+```json
+{
+  "permissions": {
+    "fileWrite": "prompt",
+    "shellExecution": "prompt",
+    "networkAccess": "deny",
+    "gitPush": "prompt"
+  }
+}
+```
+
+---
+
+### gga
+
+**Gentleman Guardian Angel** — AI provider switcher via git hooks.
+
+**What it does:**
+- Installs `gga` binary globally
+- Provides per-project provider switching (OpenAI, Anthropic, Google, etc.)
+- Uses git hooks to enforce project-specific AI provider rules
+- Prevents accidental use of expensive/wrong provider
+
+**What gets installed:**
+- `gga` binary (via Homebrew or `go install`)
+- GGA config at `~/.config/gga/config.json`
+- Agent template at `~/.config/gga/AGENTS.md`
+
+**Per-project setup (manual):**
+```bash
+cd ~/my-project
+gga init      # Creates .gentlemanrc
+gga install   # Installs git hooks
+```
+
+**Agent integration:**
+- Global install only (not agent-specific)
+- Works with all agents via environment variable switching
+
+**Dependencies:**
+- Git (required)
+
+---
+
+### theme
+
+**Gentleman Kanagawa theme overlay** for visual consistency.
+
+**What it does:**
+- Applies Kanagawa color scheme to agent UI
+- Provides syntax highlighting theme
+- Configures editor colors
+
+**What gets installed:**
+- Theme configuration merged into `settings.json`
+
+**Agent integration:**
+- Currently supported: Claude Code, OpenCode
+- Other agents: Planned for future releases
+
+**Note:**
+Theme component is marked as "future" and may have limited functionality in current release.
+
+---
+
+## Component Dependencies
+
+Some components depend on others:
+
+```
+engram → (none)
+sdd → engram (recommended)
+skills → sdd (for SDD skills)
+context7 → (none)
+persona → (none)
+permissions → (none)
+gga → (none)
+theme → (none)
+```
+
+The planner automatically resolves dependencies and installs components in the correct order.
+
+## Using Components
+
+### Install Specific Components
+
+```bash
+# Single component
+gentle-ai install --agent claude-code --component engram
+
+# Multiple components
+gentle-ai install --agent opencode --component engram,sdd,skills
+
+# All components (use preset)
+gentle-ai install --agent cursor --preset full-gentleman
+```
+
+### Component Installation Order
+
+Components are installed in dependency order:
+
+1. `engram` (no dependencies)
+2. `sdd` (depends on engram)
+3. `skills` (depends on sdd)
+4. `context7` (no dependencies)
+5. `persona` (no dependencies)
+6. `permissions` (no dependencies)
+7. `gga` (no dependencies)
+8. `theme` (no dependencies)
+
+### Per-Agent Component Support
+
+All agents support all components, but integration strategies differ:
+
+| Component | Claude Code | OpenCode | Gemini CLI | Cursor | VS Code Copilot |
+|-----------|-------------|----------|------------|--------|------------------|
+| engram | MCP config | MCP config | MCP config | settings.json | MCP config |
+| sdd | System prompt | System prompt + slash commands | System prompt + agents | System prompt | System prompt |
+| skills | Skills dir | Skills dir | Agents dir | Skills dir | Skills dir |
+| context7 | MCP config | MCP config | MCP config | settings.json | MCP config |
+| persona | System prompt + output-styles | System prompt | System prompt | System prompt | System prompt |
+| permissions | settings.json | settings.json | settings.json | settings.json | settings.json |
+| gga | Global | Global | Global | Global | Global |
+| theme | settings.json | settings.json | settings.json | settings.json | settings.json |

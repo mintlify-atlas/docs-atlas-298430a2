@@ -1,0 +1,88 @@
+---
+title: Agent Overview
+description: Supported AI coding agents and their capabilities
+---
+
+## Supported Agents
+
+Gentle AI configures 5 AI coding agents with the full Gentleman ecosystem:
+
+| Agent | ID | Skills | MCP | Sub-agents | Output Styles | Slash Commands | Config Path |
+|-------|-----|--------|-----|------------|---------------|----------------|-------------|
+| Claude Code | `claude-code` | Yes | Yes | Yes | Yes | No | `~/.claude` |
+| OpenCode | `opencode` | Yes | Yes | Yes | No | Yes | `~/.config/opencode` |
+| Gemini CLI | `gemini-cli` | Yes | Yes | Yes (experimental) | No | No | `~/.gemini` |
+| Cursor | `cursor` | Yes | Yes | Yes | No | No | `~/.cursor` |
+| VS Code Copilot | `vscode-copilot` | Yes | Yes | Yes | No | No | `~/.copilot` + VS Code User profile |
+
+## Feature Support Matrix
+
+### Skills
+All agents support the full SDD orchestrator (agent-teams-lite) injected into their system prompt, plus skill files written to their skills directory.
+
+### MCP (Model Context Protocol)
+All agents support MCP servers with different configuration strategies:
+- **Claude Code**: Separate MCP files per server (`~/.claude/mcp/<server>.json`)
+- **OpenCode**: Merged into main settings file (`~/.config/opencode/opencode.json`)
+- **Gemini CLI**: Merged into settings (`~/.gemini/settings.json`)
+- **Cursor**: Single MCP config file (`~/.cursor/mcp.json`)
+- **VS Code Copilot**: Single MCP config file in VS Code User directory
+
+### Sub-agents
+All agents support sub-agent delegation natively, enabling the full SDD orchestration workflow with parallel sub-agents:
+- **Claude Code**: Full sub-agent support
+- **OpenCode**: Full sub-agent support
+- **Gemini CLI**: Experimental sub-agents (requires `experimental.enableAgents: true` in settings)
+- **Cursor**: Async sub-agents (v2.5+) with nested delegation trees
+- **VS Code Copilot**: `runSubagent` tool with parallel execution support
+
+### Output Styles
+**Claude Code exclusive feature** (`~/.claude/output-styles/`).
+
+### Slash Commands
+**OpenCode exclusive feature** (`~/.config/opencode/commands/`).
+
+## How Agent Adapters Work
+
+Gentle AI uses an **adapter pattern** to support multiple agents with different configuration strategies:
+
+### Detection
+Each adapter detects if an agent is installed by:
+1. Checking for the binary on PATH (for CLI agents)
+2. Checking if the config directory exists (for desktop apps)
+
+### Config Strategies
+
+#### System Prompt Strategies
+- **Markdown Sections** (Claude Code): Injects content into specific sections of `CLAUDE.md`
+- **File Replace** (OpenCode, Gemini CLI, Cursor): Replaces entire system prompt file
+- **Instructions File** (VS Code Copilot): Creates `.instructions.md` file in VS Code prompts directory
+
+#### MCP Strategies
+- **Separate MCP Files** (Claude Code): One JSON file per MCP server
+- **Merge Into Settings** (OpenCode, Gemini CLI): MCP config merged into main settings file
+- **MCP Config File** (Cursor, VS Code Copilot): Single `mcp.json` file
+
+### Config Paths by Platform
+
+All agents use standard Unix paths on macOS and Linux. On Windows:
+
+- Claude Code: `%USERPROFILE%\.claude\`
+- OpenCode: `%USERPROFILE%\.config\opencode\`
+- Gemini CLI: `%USERPROFILE%\.gemini\`
+- Cursor: `%USERPROFILE%\.cursor\`
+- VS Code Copilot: `%APPDATA%\Code\User\` (settings, MCP, prompts) + `%USERPROFILE%\.copilot\` (skills)
+
+## Auto-Installation Support
+
+| Agent | Auto-Install | Installation Method |
+|-------|-------------|---------------------|
+| Claude Code | Yes | Platform package manager (brew/apt/pacman/winget) |
+| OpenCode | Yes | Platform package manager |
+| Gemini CLI | Yes | npm (`npm install -g @google/gemini-cli`) |
+| Cursor | No | Desktop app - manual installation required |
+| VS Code Copilot | No | Desktop app - manual installation required |
+
+<Note>
+Cursor and VS Code Copilot are desktop applications and cannot be installed via CLI. You must install them manually from their official websites.
+</Note>

@@ -1,0 +1,305 @@
+---
+title: Testing Guide
+description: Comprehensive testing guide for Gentle AI - unit tests, E2E tests, and coverage metrics
+---
+
+## Testing Philosophy
+
+Gentle AI maintains comprehensive test coverage to ensure reliability across all supported platforms and agent configurations. Our testing strategy includes:
+
+- **Unit tests** for all core packages
+- **Docker-based E2E tests** for Linux platforms
+- **Dry-run smoke tests** for quick validation
+- **Golden file testing** for output validation
+
+## Test Coverage
+
+Gentle AI has extensive test coverage:
+
+<CardGroup cols={2}>
+  <Card title="Test Packages" icon="cubes">
+    **26** test packages across the codebase
+  </Card>
+  <Card title="Test Functions" icon="code">
+    **260+** test functions covering all components
+  </Card>
+  <Card title="E2E Tests" icon="docker">
+    **78** E2E test functions in Docker
+  </Card>
+  <Card title="Golden Files" icon="file-check">
+    **17** golden files for snapshot testing
+  </Card>
+</CardGroup>
+
+## Running Unit Tests
+
+### Run All Tests
+
+Execute the full test suite:
+
+```bash
+go test ./...
+```
+
+### Run Tests for Specific Package
+
+Test a single package:
+
+```bash
+# Test agent adapters
+go test ./internal/agents/...
+
+# Test CLI commands
+go test ./internal/cli/...
+
+# Test components
+go test ./internal/components/...
+```
+
+### Run Tests with Verbose Output
+
+See detailed test execution:
+
+```bash
+go test -v ./...
+```
+
+### Run Tests with Coverage
+
+Generate coverage reports:
+
+```bash
+go test -cover ./...
+```
+
+For detailed coverage:
+
+```bash
+go test -coverprofile=coverage.out ./...
+go tool cover -html=coverage.out
+```
+
+## Docker E2E Tests
+
+End-to-end tests run in Docker containers to validate the installer across different Linux distributions.
+
+### Prerequisites
+
+- **Docker** installed and running
+- Network access for pulling base images
+
+### Test Tiers
+
+E2E tests are organized into three tiers:
+
+<Steps>
+  <Step title="Tier 1 (Default)">
+    **Binary existence + dry-run tests**
+    
+    Fast tests with no side effects. Validates:
+    - Binary builds successfully
+    - Dry-run mode works
+    - Platform detection
+    - Flag parsing
+    
+    ```bash
+    ./e2e/docker-test.sh
+    ```
+  </Step>
+  
+  <Step title="Tier 2 (Full E2E)">
+    **Full installation tests**
+    
+    Writes to filesystem and validates component injection:
+    - Component installation
+    - File creation and content
+    - Agent configuration
+    - Idempotency
+    
+    ```bash
+    RUN_FULL_E2E=1 ./e2e/docker-test.sh
+    ```
+  </Step>
+  
+  <Step title="Tier 3 (Backup Tests)">
+    **Backup and restore tests**
+    
+    Validates backup/restore functionality:
+    - Config snapshots
+    - Restore operations
+    - Rollback scenarios
+    
+    ```bash
+    RUN_BACKUP_TESTS=1 ./e2e/docker-test.sh
+    ```
+  </Step>
+</Steps>
+
+### Run All E2E Tiers
+
+Execute the complete E2E test suite:
+
+```bash
+RUN_FULL_E2E=1 RUN_BACKUP_TESTS=1 ./e2e/docker-test.sh
+```
+
+### Supported Platforms
+
+E2E tests run on:
+- **Ubuntu** (latest LTS)
+- **Arch Linux** (rolling release)
+
+Tests validate:
+- Package manager detection (`apt`, `pacman`)
+- Dependency installation
+- Cross-platform path handling
+- Agent adapter behavior
+
+## Dry-Run Smoke Tests
+
+Quick validation tests without making system changes.
+
+### macOS / Linux
+
+```bash
+gentle-ai install --dry-run --agent claude-code --preset minimal
+```
+
+### Windows PowerShell
+
+```powershell
+gentle-ai.exe install --dry-run --agent claude-code --preset minimal
+```
+
+### What Dry-Run Tests Validate
+
+- Platform detection works correctly
+- Agent selection is recognized
+- Preset configuration is valid
+- Component dependency resolution
+- No actual files are written
+
+## Golden File Testing
+
+Golden files capture expected output for comparison testing.
+
+### Location
+
+Golden test fixtures are stored in:
+
+```
+testdata/golden/
+```
+
+### What They Test
+
+- Component output formatting
+- Configuration file templates
+- System prompt injection
+- MCP server configurations
+
+### Updating Golden Files
+
+If intentional changes affect output:
+
+```bash
+go test ./internal/components/... -update
+```
+
+## Test Architecture
+
+Tests cover all layers of the application:
+
+### Unit Test Coverage
+
+- **Agent adapters** - All 5 agents with cross-platform path validation
+- **Components** - Full pipeline testing (detection, planning, execution, backup, restore)
+- **System detection** - OS/distro detection, dependency checks
+- **CLI** - Flag parsing, validation, dry-run mode
+- **Planner** - Dependency graphs, resolution, ordering
+
+### Integration Tests
+
+- Full preset installations
+- Multi-agent configurations
+- Component coexistence
+- Idempotency validation
+- JSON merge operations
+
+### E2E Test Categories
+
+1. **Binary basics** - Executable validation, version checks
+2. **Dry-run format** - Output validation, platform detection
+3. **Agent flags** - Single and multiple agent selection
+4. **Preset flags** - All preset configurations
+5. **Component injection** - File creation and content validation
+6. **Content validation** - Substantial content checks
+7. **Idempotency** - Repeated runs produce same results
+8. **Edge cases** - Error handling, persona switching, JSON merging
+
+## Continuous Integration
+
+All tests run automatically on:
+- Pull requests
+- Commits to main branch
+- Release builds
+
+## Writing New Tests
+
+### Test File Naming
+
+Follow Go conventions:
+
+```
+package_test.go
+```
+
+### Test Function Naming
+
+```go
+func TestFeatureName(t *testing.T) {
+    // test implementation
+}
+```
+
+### Best Practices
+
+1. **Arrange-Act-Assert** pattern
+2. **Clear test names** describing what is being tested
+3. **Isolated tests** that don't depend on each other
+4. **Table-driven tests** for multiple scenarios
+5. **Clean up** resources after tests
+
+## Troubleshooting Tests
+
+### Tests Fail on Your Machine
+
+1. Ensure Go 1.22+ is installed
+2. Run `go mod download` to fetch dependencies
+3. Check for filesystem permission issues
+4. Verify Docker is running (for E2E tests)
+
+### Docker E2E Tests Fail
+
+1. Check Docker daemon is running
+2. Verify network access for image pulls
+3. Ensure sufficient disk space
+4. Review Docker logs for build errors
+
+### Golden File Mismatches
+
+1. Review the actual vs expected diff
+2. Determine if change is intentional
+3. Update golden files if needed: `go test -update`
+4. Commit updated golden files with changes
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Contributing Overview" icon="code-branch" href="/development/overview">
+    Learn about the development workflow and how to contribute
+  </Card>
+  <Card title="Project Structure" icon="folder-tree" href="/development/project-structure">
+    Understand the codebase architecture
+  </Card>
+</CardGroup>

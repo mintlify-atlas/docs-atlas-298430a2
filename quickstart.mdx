@@ -1,80 +1,306 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Get up and running with Gentle AI in minutes"
 ---
 
-## Get started in three steps
+Get from zero to a fully configured AI agent ecosystem in minutes with this quickstart guide.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+Before you begin, ensure you have one of these installed:
+- An AI coding agent (Claude Code, OpenCode, Gemini CLI, Cursor, or VS Code Copilot)
+- Terminal access (bash, zsh, PowerShell, etc.)
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+That's it! Gentle AI will auto-detect and install any missing dependencies.
+
+## Installation
+
+<Steps>
+  <Step title="Run the installer">
+    Choose your platform and run the installation command:
+
+    <CodeGroup>
+
+    ```bash macOS/Linux
+    curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash
+    ```
+
+    ```powershell Windows
+    irm https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.ps1 | iex
+    ```
+
+    ```bash Homebrew
+    brew tap Gentleman-Programming/homebrew-tap
+    brew install gentle-ai
+    ```
+
+    </CodeGroup>
+
+    This downloads the latest release and launches the interactive TUI.
+  </Step>
+
+  <Step title="Select your agent">
+    The TUI will detect installed agents and let you select which ones to configure:
+
+    ```
+    ╭────────────────────────────────────────────╮
+    │ Select Agent(s) to Configure               │
+    │                                            │
+    │ ○ Claude Code        (~/.claude)           │
+    │ ● OpenCode          (~/.config/opencode)   │
+    │ ○ Gemini CLI        (~/.gemini)            │
+    │ ○ Cursor            (~/.cursor)            │
+    │ ○ VS Code Copilot   (~/.copilot)           │
+    │                                            │
+    │ Space: toggle  Enter: continue             │
+    ╰────────────────────────────────────────────╯
+    ```
+
+    Use **Space** to select/deselect agents, then press **Enter**.
+  </Step>
+
+  <Step title="Choose a preset">
+    Select a configuration preset based on your needs:
+
+    ```
+    ╭────────────────────────────────────────────╮
+    │ Select Configuration Preset                │
+    │                                            │
+    │ ● Full Gentleman                           │
+    │   All components + skills + persona        │
+    │                                            │
+    │ ○ Ecosystem Only                           │
+    │   Core tools without advanced features     │
+    │                                            │
+    │ ○ Minimal                                  │
+    │   Just Engram + SDD workflow               │
+    │                                            │
+    │ ○ Custom                                   │
+    │   Pick components individually             │
+    ╰────────────────────────────────────────────╯
+    ```
+
+    **Recommended**: Start with **Full Gentleman** to get the complete experience.
+  </Step>
+
+  <Step title="Review and install">
+    Review the dependency tree and installation plan:
+
+    ```
+    ╭────────────────────────────────────────────╮
+    │ Installation Plan                          │
+    │                                            │
+    │ Agent: OpenCode                            │
+    │ Preset: full-gentleman                     │
+    │                                            │
+    │ Components (8):                            │
+    │  ✓ engram        Persistent memory         │
+    │  ✓ sdd           9-phase workflow          │
+    │  ✓ skills        11 curated skills         │
+    │  ✓ context7      MCP documentation         │
+    │  ✓ gga           Provider switcher         │
+    │  ✓ persona       Gentleman mode            │
+    │  ✓ permissions   Security guardrails       │
+    │  ✓ theme         Kanagawa theme            │
+    │                                            │
+    │ Dependencies:                              │
+    │  ✓ git           Already installed         │
+    │  ✓ curl          Already installed         │
+    │  ✓ node          v20.11.0 ✓                │
+    │  ○ npm           Will install               │
+    │                                            │
+    │ Press Enter to continue                    │
+    ╰────────────────────────────────────────────╯
+    ```
+
+    Press **Enter** to start the installation.
+  </Step>
+
+  <Step title="Wait for completion">
+    Gentle AI will:
+    1. Create backups of existing configs
+    2. Install missing dependencies
+    3. Inject components into your agent(s)
+    4. Verify the installation
+
+    ```
+    Installing...
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    [████████████████████████████] 100%
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+    ✓ Backups created
+    ✓ Dependencies installed
+    ✓ Components configured
+    ✓ Verification passed
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
+    Installation complete!
+    ```
+  </Step>
+
+  <Step title="Verify the installation">
+    Test that everything is working:
+
+    ```bash
+    # Check gentle-ai version
+    gentle-ai --version
+    
+    # Test your agent
+    # (Open your agent and check for new skills/MCP servers)
+    ```
+
+    Your agent now has:
+    - **Engram** - Cross-session memory
+    - **SDD workflow** - 9-phase development process
+    - **11 skills** - Including SDD phases and Go testing
+    - **Context7** - Real-time library documentation
+    - **GGA** - AI provider switching
+    - **Gentleman persona** - Teaching-oriented behavior
+    - **Security guardrails** - Protection from accidents
+  </Step>
+</Steps>
+
+## What Got Installed
+
+<Accordion title="Components">
+  **All 8 ecosystem components:**
+  
+  - **Engram** (`~/.engram/`) - Persistent memory MCP server
+  - **SDD** - System prompt orchestrator + 9 skill files
+  - **Skills** - 11 curated skill files in your agent's skills directory
+  - **Context7** - MCP server config for live documentation
+  - **GGA** - Binary installed to `/usr/local/bin/gga` (run `gga init` per project)
+  - **Persona** - Gentleman teaching mode in system prompt
+  - **Permissions** - Auto-approval settings and guardrails
+  - **Theme** - Kanagawa color palette (future)
 </Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
+<Accordion title="Configuration Files">
+  **Per-agent configuration:**
+  
+  - **Claude Code** (`~/.claude/`)
+    - System prompt: `~/.claude/system-prompt.md`
+    - MCP config: `~/.claude/mcp/engram.json`, `~/.claude/mcp/context7.json`
+    - Skills: `~/.claude/skills/sdd-init/`, etc.
+  
+  - **OpenCode** (`~/.config/opencode/`)
+    - Config: `~/.config/opencode/opencode.json` (merged MCP + settings)
+    - Skills: `~/.config/opencode/skills/`
+    - Slash commands: `~/.config/opencode/commands/sdd.js`
+  
+  See [Agents](/agents/overview) for other agent paths.
 </Accordion>
 
-## Next steps
+<Accordion title="Backups">
+  **Automatic backups created at:**
+  
+  - macOS/Linux: `~/.gentle-ai/backups/{timestamp}/`
+  - Windows: `%USERPROFILE%\.gentle-ai\backups\{timestamp}\`
+  
+  Each backup includes snapshots of all modified config files.
+</Accordion>
 
-Now that you have your docs running, explore these key features:
+## First Steps
+
+Now that you're set up, try these workflows:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Initialize SDD" icon="flag" href="/skills/sdd-workflow">
+    Start a project with Spec-Driven Development
+  </Card>
+  <Card title="Train Memory" icon="brain" href="/components/engram">
+    Add project conventions to Engram
+  </Card>
+  <Card title="Look Up Docs" icon="book" href="/components/context7">
+    Ask your agent about libraries via Context7
+  </Card>
+  <Card title="Switch Providers" icon="arrows-rotate" href="/components/gga">
+    Use GGA to swap between AI providers
+  </Card>
 </CardGroup>
 
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+## CLI Mode (Alternative)
+
+If you prefer to skip the TUI and install via CLI:
+
+```bash
+# Full Gentleman preset for OpenCode
+gentle-ai install --agent opencode --preset full-gentleman
+
+# Minimal preset for multiple agents
+gentle-ai install --agent claude-code,cursor --preset minimal
+
+# Custom configuration
+gentle-ai install \
+  --agent opencode \
+  --component engram,sdd,skills \
+  --skill sdd-init,sdd-apply,go-testing \
+  --persona gentleman
+```
+
+See [CLI Mode](/guides/cli-mode) for all flags and examples.
+
+## Troubleshooting
+
+<Accordion title="Command not found: gentle-ai">
+  **Solution**: Add to PATH or use full path
+  
+  ```bash
+  # macOS/Linux - add to ~/.bashrc or ~/.zshrc
+  export PATH="/usr/local/bin:$PATH"
+  
+  # Or run with full path
+  /usr/local/bin/gentle-ai --version
+  ```
+</Accordion>
+
+<Accordion title="Permission denied errors">
+  **Solution**: Installation requires write access to agent config directories
+  
+  ```bash
+  # Check permissions
+  ls -la ~/.config/opencode
+  
+  # If needed, fix permissions
+  chmod 755 ~/.config/opencode
+  ```
+</Accordion>
+
+<Accordion title="Agent doesn't show new skills">
+  **Solution**: Restart your agent after installation
+  
+  - **Claude Code / OpenCode**: Exit and restart the process
+  - **Cursor / VS Code**: Reload window (Cmd+Shift+P → "Reload Window")
+  - **Gemini CLI**: No restart needed (stateless)
+</Accordion>
+
+<Accordion title="Dependency installation failed">
+  **Solution**: Install dependencies manually
+  
+  ```bash
+  # macOS
+  brew install node git curl
+  
+  # Ubuntu/Debian
+  sudo apt install nodejs npm git curl
+  
+  # Then re-run gentle-ai
+  gentle-ai install --agent <your-agent> --preset full-gentleman
+  ```
+</Accordion>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Interactive Mode" icon="terminal" href="/guides/interactive-mode">
+    Learn all TUI features and workflows
+  </Card>
+  <Card title="Components" icon="puzzle-piece" href="/components/overview">
+    Deep dive into each ecosystem component
+  </Card>
+  <Card title="Skills" icon="graduation-cap" href="/skills/overview">
+    Explore all 11 curated skills
+  </Card>
+  <Card title="Platform Guides" icon="server" href="/platforms/overview">
+    Platform-specific configuration details
+  </Card>
+</CardGroup>

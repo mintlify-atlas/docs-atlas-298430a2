@@ -1,0 +1,427 @@
+---
+title: Installation
+description: Install Gentle AI on macOS, Linux, or Windows using your preferred method
+---
+
+## Overview
+
+Gentle AI can be installed using several methods depending on your platform and preferences. The installer automatically detects your system and handles all prerequisites.
+
+<Note>
+The Gentle AI installer is NOT an agent installer. It configures existing or new AI agents with the Gentleman ecosystem. Individual agents are installed as dependencies when you select them.
+</Note>
+
+## Quick Install
+
+### macOS / Linux
+
+Run the installation script with a single command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash
+```
+
+This downloads the latest release for your platform and launches the interactive TUI. No Go toolchain required.
+
+### Windows (PowerShell)
+
+Run the PowerShell installation script:
+
+```powershell
+irm https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.ps1 | iex
+```
+
+<Warning>
+Some antivirus products may flag unsigned Go binaries heuristically. Use the release checksums to verify integrity (see [Windows Security Verification](#windows-security-verification) below).
+</Warning>
+
+## Installation Methods
+
+The installer auto-detects the best method based on your system. You can also force a specific method.
+
+### Method 1: Homebrew (Recommended for macOS/Linux)
+
+<Steps>
+  <Step title="Tap the Homebrew repository">
+    ```bash
+    brew tap Gentleman-Programming/homebrew-tap
+    ```
+  </Step>
+  
+  <Step title="Install Gentle AI">
+    ```bash
+    brew install gentle-ai
+    ```
+  </Step>
+  
+  <Step title="Verify installation">
+    ```bash
+    gentle-ai version
+    ```
+  </Step>
+</Steps>
+
+**Advantages:**
+- Native package management with automatic updates
+- Handles dependencies automatically
+- Instant installation from pre-built binaries
+
+### Method 2: Pre-built Binary (All Platforms)
+
+<Steps>
+  <Step title="Download from GitHub Releases">
+    Visit the [GitHub Releases page](https://github.com/Gentleman-Programming/gentle-ai/releases) and download the appropriate binary for your platform:
+    
+    - **macOS (Apple Silicon)**: `gentle-ai_<VERSION>_darwin_arm64.tar.gz`
+    - **macOS (Intel)**: `gentle-ai_<VERSION>_darwin_amd64.tar.gz`
+    - **Linux (x64)**: `gentle-ai_<VERSION>_linux_amd64.tar.gz`
+    - **Linux (ARM64)**: `gentle-ai_<VERSION>_linux_arm64.tar.gz`
+    - **Windows (x64)**: `gentle-ai_<VERSION>_windows_amd64.zip`
+    - **Windows (ARM64)**: `gentle-ai_<VERSION>_windows_arm64.zip`
+  </Step>
+  
+  <Step title="Extract the archive">
+    <CodeGroup>
+      ```bash macOS/Linux
+      tar -xzf gentle-ai_<VERSION>_darwin_arm64.tar.gz
+      ```
+      
+      ```powershell Windows
+      Expand-Archive gentle-ai_<VERSION>_windows_amd64.zip
+      ```
+    </CodeGroup>
+  </Step>
+  
+  <Step title="Move binary to PATH">
+    <CodeGroup>
+      ```bash macOS/Linux
+      # Option 1: System-wide (requires sudo)
+      sudo mv gentle-ai /usr/local/bin/
+      
+      # Option 2: User-local (recommended)
+      mkdir -p ~/.local/bin
+      mv gentle-ai ~/.local/bin/
+      export PATH="$PATH:$HOME/.local/bin"
+      ```
+      
+      ```powershell Windows
+      # Move to user bin directory
+      $installDir = "$env:LOCALAPPDATA\gentle-ai\bin"
+      New-Item -ItemType Directory -Path $installDir -Force
+      Move-Item gentle-ai.exe $installDir
+      
+      # Add to PATH permanently
+      [Environment]::SetEnvironmentVariable('PATH', $env:PATH + ";$installDir", 'User')
+      ```
+    </CodeGroup>
+  </Step>
+  
+  <Step title="Verify installation">
+    <CodeGroup>
+      ```bash macOS/Linux
+      gentle-ai version
+      ```
+      
+      ```powershell Windows
+      gentle-ai.exe version
+      ```
+    </CodeGroup>
+  </Step>
+</Steps>
+
+### Method 3: Go Install (Requires Go 1.24+)
+
+If you have Go installed, you can build from source:
+
+```bash
+go install github.com/gentleman-programming/gentle-ai/cmd/gentle-ai@latest
+```
+
+<Warning>
+The Go module proxy can lag behind new releases by up to 30 minutes. If you need the absolute latest version immediately, use the binary download method instead.
+</Warning>
+
+**Verify GOPATH is in PATH:**
+
+```bash
+echo $PATH | grep -q "$(go env GOPATH)/bin" && echo "✓ GOPATH/bin is in PATH" || echo "✗ Add $(go env GOPATH)/bin to PATH"
+```
+
+### Method 4: Force Specific Install Method
+
+You can force the install script to use a specific method:
+
+<CodeGroup>
+  ```bash Homebrew
+  curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash -s -- --method brew
+  ```
+  
+  ```bash Binary
+  curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash -s -- --method binary
+  ```
+  
+  ```bash Go Install
+  curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash -s -- --method go
+  ```
+  
+  ```bash Custom Directory
+  curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash -s -- --method binary --dir $HOME/bin
+  ```
+</CodeGroup>
+
+## Prerequisites
+
+Gentle AI automatically detects and installs missing prerequisites. Here's what it needs:
+
+### Always Required
+
+| Tool | Min Version | Why | Platform Notes |
+|------|-------------|-----|----------------|
+| `bash` | 3.2+ | GGA, install scripts, Engram plugin hooks | Pre-installed on all Unix systems |
+| `git` | 2.x | GGA (diff/staging), Engram (git sync), skills clone | Usually pre-installed, or via package manager |
+| `curl` | Any | Binary downloads, GGA providers, installer script | Pre-installed on macOS/Windows 10+, or via package manager |
+
+### Conditionally Required
+
+Depending on which agents and components you select, you may need:
+
+| Tool | Min Version | When Needed | Installation |
+|------|-------------|-------------|-------------|
+| **Node.js** | 20+ | Claude Code, Gemini CLI | `brew install node` / NodeSource / fnm |
+| **npm** | Bundled | Installing Node-based agents | Comes with Node.js |
+| **Homebrew** | Any | Preferred for macOS/Linux components | [brew.sh](https://brew.sh) |
+| **python3** | 3.x | GGA with Ollama or LM Studio (optional) | Pre-installed on macOS, via package manager elsewhere |
+| **gh** (GitHub CLI) | Any | GGA with `github:<model>` provider | `brew install gh` / package manager |
+
+<Note>
+**Node.js Version Management:** Gentle AI intelligently handles Node.js versions. If you have an outdated version (< 20), it will offer to install Node 20+ using your existing version manager (fnm, nvm, n) or via Homebrew/NodeSource.
+</Note>
+
+### Platform-Specific Notes
+
+<Tabs>
+  <Tab title="macOS">
+    **Pre-installed:**
+    - bash 3.2
+    - curl
+    - python3
+    
+    **May need installation:**
+    - git (via Xcode Command Line Tools: `xcode-select --install`)
+    - Homebrew (`/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`)
+    - Node.js 20+ via Homebrew
+    
+    **Special handling:**
+    - Uses `shasum` instead of `sha256sum`
+    - BSD `sed` requires `sed -i ''` syntax (handled automatically)
+  </Tab>
+  
+  <Tab title="Linux (Ubuntu/Debian)">
+    **Pre-installed:**
+    - bash
+    - curl
+    - git
+    - sha256sum
+    
+    **May need installation:**
+    - Node.js 20+ (distro versions are often outdated)
+    
+    **Recommended approach:**
+    ```bash
+    # Use NodeSource for Node.js 20+
+    curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+    sudo apt-get install -y nodejs
+    
+    # Or use fnm (Fast Node Manager)
+    curl -fsSL https://fnm.vercel.app/install | bash
+    fnm install 20
+    fnm use 20
+    ```
+  </Tab>
+  
+  <Tab title="Linux (Arch)">
+    **Pre-installed:**
+    - bash
+    - curl  
+    - git
+    - python3
+    - sha256sum
+    
+    **Installation via pacman:**
+    ```bash
+    # Node.js (Arch packages are usually current)
+    sudo pacman -S nodejs npm
+    
+    # Homebrew (optional)
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    ```
+  </Tab>
+  
+  <Tab title="Windows">
+    **Pre-installed (Windows 10+):**
+    - curl
+    - PowerShell
+    
+    **Need installation:**
+    - git (Git for Windows includes Git Bash required by GGA)
+    - Node.js 20+
+    
+    **Installation via winget:**
+    ```powershell
+    # Git for Windows (includes Git Bash)
+    winget install Git.Git
+    
+    # Node.js
+    winget install OpenJS.NodeJS
+    ```
+    
+    **Special notes:**
+    - Release archives use `.zip` format (not `.tar.gz`)
+    - Config paths use `%USERPROFILE%` instead of `~`
+    - npm global installs don't require sudo
+  </Tab>
+</Tabs>
+
+## Windows Security Verification
+
+Some antivirus products can flag unsigned Go binaries heuristically. To verify integrity:
+
+<Steps>
+  <Step title="Download checksums.txt">
+    Download `checksums.txt` from the same release tag as your binary on the [GitHub Releases page](https://github.com/Gentleman-Programming/gentle-ai/releases).
+  </Step>
+  
+  <Step title="Compute local hash">
+    ```powershell
+    Get-FileHash .\gentle-ai_<VERSION>_windows_amd64.zip -Algorithm SHA256
+    ```
+  </Step>
+  
+  <Step title="Compare with checksums.txt">
+    Open `checksums.txt` and find the line for your archive. The hash should match exactly.
+    
+    If the hash matches, the file is authentic for that release.
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+### "Command not found" after installation
+
+**Solution:** The installation directory is not in your PATH.
+
+<CodeGroup>
+  ```bash macOS/Linux (bash/zsh)
+  # Add to ~/.bashrc or ~/.zshrc
+  export PATH="$PATH:$HOME/.local/bin"
+  
+  # Then reload
+  source ~/.bashrc  # or source ~/.zshrc
+  ```
+  
+  ```powershell Windows
+  # Add to PATH permanently
+  [Environment]::SetEnvironmentVariable('PATH', $env:PATH + ";$env:LOCALAPPDATA\gentle-ai\bin", 'User')
+  
+  # Restart terminal for changes to take effect
+  ```
+</CodeGroup>
+
+### "Failed to fetch latest release" (Rate Limited)
+
+GitHub API has rate limits for unauthenticated requests.
+
+**Solution:** Use Homebrew or Go install method instead:
+
+```bash
+brew install gentle-ai
+# or
+go install github.com/gentleman-programming/gentle-ai/cmd/gentle-ai@latest
+```
+
+### Node.js version too old
+
+Gentle AI requires Node.js 20+ for Claude Code and Gemini CLI.
+
+**Solution:** Use a version manager or upgrade:
+
+<CodeGroup>
+  ```bash fnm (recommended)
+  curl -fsSL https://fnm.vercel.app/install | bash
+  fnm install 20
+  fnm use 20
+  fnm default 20
+  ```
+  
+  ```bash nvm
+  curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
+  nvm install 20
+  nvm use 20
+  nvm alias default 20
+  ```
+  
+  ```bash Homebrew (macOS/Linux)
+  brew install node@20
+  ```
+</CodeGroup>
+
+### Windows: "Git Bash not found" for GGA
+
+GGA requires bash, which is included with Git for Windows.
+
+**Solution:** Install Git for Windows:
+
+```powershell
+winget install Git.Git
+```
+
+## Upgrading
+
+To upgrade to the latest version:
+
+<CodeGroup>
+  ```bash Homebrew
+  brew upgrade gentle-ai
+  ```
+  
+  ```bash Binary (re-run installer)
+  curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash
+  ```
+  
+  ```bash Go Install
+  go install github.com/gentleman-programming/gentle-ai/cmd/gentle-ai@latest
+  ```
+</CodeGroup>
+
+## Uninstalling
+
+To remove Gentle AI:
+
+<CodeGroup>
+  ```bash Homebrew
+  brew uninstall gentle-ai
+  brew untap Gentleman-Programming/homebrew-tap
+  ```
+  
+  ```bash Binary (macOS/Linux)
+  sudo rm /usr/local/bin/gentle-ai
+  # or
+  rm ~/.local/bin/gentle-ai
+  ```
+  
+  ```powershell Binary (Windows)
+  Remove-Item "$env:LOCALAPPDATA\gentle-ai" -Recurse
+  ```
+</CodeGroup>
+
+<Note>
+Uninstalling Gentle AI does **not** remove configured agents or ecosystem components. To remove those, see the cleanup documentation.
+</Note>
+
+## Next Steps
+
+Now that you have Gentle AI installed, let's configure your first agent:
+
+<Card title="Quick Start Guide" icon="rocket" href="/quickstart">
+  Get from zero to first successful configuration in minutes with the interactive TUI walkthrough.
+</Card>

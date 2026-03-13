@@ -1,0 +1,378 @@
+---
+title: "CLI Examples"
+description: "Real-world usage examples for gentle-ai install"
+---
+
+## Basic Usage
+
+### Interactive TUI (Recommended)
+
+Launch the guided terminal UI:
+
+```bash
+gentle-ai
+```
+
+The TUI walks you through:
+1. Agent selection (multi-select)
+2. Preset selection (full-gentleman, ecosystem-only, minimal, custom)
+3. Component picker (custom preset only)
+4. Skill picker (custom preset only)
+5. Persona mode selection
+6. Dependency tree review
+7. Live execution progress
+8. Completion report with next steps
+
+## Preset Examples
+
+### Full Gentleman (All Components + All Skills)
+
+Recommended for most users. Includes everything:
+
+```bash
+# Single agent
+gentle-ai install \
+  --agent claude-code \
+  --preset full-gentleman
+
+# Multiple agents
+gentle-ai install \
+  --agent claude-code,opencode,gemini-cli \
+  --preset full-gentleman
+```
+
+**What's included:**
+- Components: engram, sdd, skills, context7, persona, permissions, gga, theme
+- Skills: All 11 (9 SDD + 2 foundation)
+- Persona: gentleman
+
+### Ecosystem Only (Lighter Install)
+
+Skips theme, installs all P0 skills:
+
+```bash
+gentle-ai install \
+  --agent cursor \
+  --preset ecosystem-only
+```
+
+**What's included:**
+- Components: engram, sdd, skills, context7, persona, permissions, gga
+- Skills: All 11 (9 SDD + 2 foundation)
+- Persona: gentleman
+
+### Minimal (Memory Only)
+
+Lightest install — just engram, persona, and permissions:
+
+```bash
+gentle-ai install \
+  --agent gemini-cli \
+  --preset minimal
+```
+
+**What's included:**
+- Components: engram, persona, permissions
+- Skills: None
+- Persona: gentleman
+
+## Custom Configuration Examples
+
+### Memory + Skills Only
+
+Install engram and specific skills:
+
+```bash
+gentle-ai install \
+  --agent claude-code \
+  --component engram,skills \
+  --skill go-testing,skill-creator \
+  --persona neutral
+```
+
+### Full SDD Workflow
+
+Install SDD orchestrator and all SDD skills:
+
+```bash
+gentle-ai install \
+  --agent opencode \
+  --component engram,sdd,skills,context7,persona,permissions \
+  --skill sdd-init,sdd-explore,sdd-propose,sdd-spec,sdd-design,sdd-tasks,sdd-apply,sdd-verify,sdd-archive \
+  --persona gentleman
+```
+
+### Neutral Persona
+
+Use professional, fact-based tone instead of teaching mode:
+
+```bash
+gentle-ai install \
+  --agent cursor \
+  --preset full-gentleman \
+  --persona neutral
+```
+
+### Custom Persona (No Injection)
+
+Install components without modifying persona:
+
+```bash
+gentle-ai install \
+  --agent claude-code \
+  --component engram,skills,context7 \
+  --skill go-testing \
+  --persona custom
+```
+
+## Multi-Agent Examples
+
+### Full Ecosystem for All Agents
+
+Configure every supported agent:
+
+```bash
+gentle-ai install \
+  --agent claude-code,opencode,gemini-cli,cursor,vscode-copilot \
+  --preset full-gentleman
+```
+
+### Different Configs per Agent
+
+Run multiple install commands with different settings:
+
+```bash
+# Claude Code: full gentleman
+gentle-ai install --agent claude-code --preset full-gentleman
+
+# OpenCode: ecosystem only
+gentle-ai install --agent opencode --preset ecosystem-only
+
+# Cursor: minimal
+gentle-ai install --agent cursor --preset minimal
+```
+
+## Dry-Run Examples
+
+### Preview Before Installing
+
+See what would be installed without making changes:
+
+```bash
+gentle-ai install --dry-run \
+  --agent claude-code,opencode \
+  --preset full-gentleman
+```
+
+**Output includes:**
+- Agent selection
+- Resolved components (in dependency order)
+- Resolved skills
+- Platform detection results
+- Missing dependencies (if any)
+
+### Validate Custom Config
+
+Test custom component combinations:
+
+```bash
+gentle-ai install --dry-run \
+  --agent cursor \
+  --component engram,sdd,skills \
+  --skill go-testing,skill-creator \
+  --persona neutral
+```
+
+### CI/CD Integration
+
+Use dry-run in automated pipelines:
+
+```bash
+#!/bin/bash
+set -euo pipefail
+
+# Validate config before deploying
+gentle-ai install --dry-run \
+  --agent claude-code \
+  --preset full-gentleman
+
+if [ $? -eq 0 ]; then
+  echo "Config validation passed"
+else
+  echo "Config validation failed"
+  exit 1
+fi
+```
+
+## Platform-Specific Examples
+
+### macOS (Homebrew)
+
+```bash
+# Install via Homebrew
+brew tap Gentleman-Programming/homebrew-tap
+brew install gentle-ai
+
+# Configure agents
+gentle-ai install --agent claude-code,opencode --preset full-gentleman
+```
+
+### Linux (Ubuntu/Debian)
+
+```bash
+# Install via curl
+curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash
+
+# Configure agents
+gentle-ai install --agent claude-code --preset ecosystem-only
+```
+
+### Linux (Arch/Manjaro)
+
+```bash
+# Install via Go
+go install github.com/gentleman-programming/gentle-ai/cmd/gentle-ai@latest
+
+# Configure agents
+gentle-ai install --agent opencode --preset minimal
+```
+
+### Windows (PowerShell)
+
+```powershell
+# Install via PowerShell
+irm https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.ps1 | iex
+
+# Configure agents
+gentle-ai install --agent cursor --preset full-gentleman
+```
+
+## GGA Examples
+
+### Install GGA Globally
+
+The GGA component installs the `gga` binary globally:
+
+```bash
+gentle-ai install --agent claude-code --component gga
+```
+
+**What happens:**
+1. `gga` binary installed to `~/.local/bin` (or via Homebrew)
+2. GGA config written to `~/.config/gga/config.json`
+3. Agent template written to `~/.config/gga/AGENTS.md`
+
+**Next steps (per project):**
+```bash
+cd ~/my-project
+gga init      # Initialize .gentlemanrc
+gga install   # Install git hooks
+```
+
+### Include GGA in Full Install
+
+```bash
+gentle-ai install \
+  --agent claude-code,opencode \
+  --preset full-gentleman  # Includes GGA
+```
+
+## Troubleshooting Examples
+
+### Check Version
+
+```bash
+gentle-ai --version
+```
+
+### Verify Install Worked
+
+```bash
+# Check engram binary
+which engram
+engram --version
+
+# Check gga binary
+which gga
+gga version
+
+# Check agent configs
+ls -la ~/.claude/
+ls -la ~/.config/opencode/
+```
+
+### Re-run Install (Idempotent)
+
+You can safely re-run install commands. Existing files are backed up:
+
+```bash
+# First install
+gentle-ai install --agent claude-code --preset full-gentleman
+
+# Update install (e.g., add skills)
+gentle-ai install --agent claude-code --preset full-gentleman
+```
+
+Backups stored at:
+```
+~/.gentle-ai/backups/20260313120000.000000000/
+```
+
+### Missing Dependencies
+
+If dependencies are missing, gentle-ai provides install guidance:
+
+```bash
+gentle-ai install --agent claude-code --preset full-gentleman
+# Output:
+# WARNING: missing dependencies: node, npm
+#
+# macOS (Homebrew):
+#   brew install node
+#
+# Restart the command after installing dependencies.
+```
+
+## Advanced Examples
+
+### Skip Auto-Install (Manual Agent Setup)
+
+Use dry-run to see what would be configured, then manually install agents:
+
+```bash
+# Preview
+gentle-ai install --dry-run --agent claude-code --preset full-gentleman
+
+# Manually install Claude Code
+# (follow Claude Code installation docs)
+
+# Configure ecosystem
+gentle-ai install --agent claude-code --preset full-gentleman
+```
+
+### Incremental Component Install
+
+Install components one at a time:
+
+```bash
+# Step 1: Memory
+gentle-ai install --agent claude-code --component engram
+
+# Step 2: Workflow
+gentle-ai install --agent claude-code --component sdd
+
+# Step 3: Skills
+gentle-ai install --agent claude-code --component skills --preset full-gentleman
+```
+
+### Combine Presets and Manual Flags
+
+Use preset as base, override specific parts:
+
+```bash
+# Use full-gentleman but with neutral persona
+gentle-ai install \
+  --agent claude-code \
+  --preset full-gentleman \
+  --persona neutral
+```

@@ -1,0 +1,141 @@
+---
+title: OpenCode
+description: Configure OpenCode with the Gentleman ecosystem
+---
+
+## Overview
+
+OpenCode is fully supported with all Gentleman AI components. It's the only agent with native **Slash Commands** support.
+
+## Configuration Path
+
+```
+~/.config/opencode/
+├── AGENTS.md              # System prompt (file replace)
+├── opencode.json          # Settings + MCP config
+├── skills/               # Skill files
+│   ├── sdd-init.md
+│   ├── sdd-explore.md
+│   └── ...
+└── commands/             # Slash command definitions
+    └── sdd.sh
+```
+
+## Capabilities
+
+| Feature | Support | Details |
+|---------|---------|----------|
+| Skills | ✅ Yes | Full SDD orchestrator + foundation skills |
+| MCP | ✅ Yes | Merged into settings file strategy |
+| Sub-agents | ✅ Yes | Full delegation support |
+| Output Styles | ❌ No | Not supported |
+| Slash Commands | ✅ Yes | **Exclusive feature** - custom CLI commands |
+
+## System Prompt Strategy
+
+OpenCode uses a **File Replace** strategy. The entire `AGENTS.md` file is replaced with Gentle AI content:
+
+```markdown
+// ~/.config/opencode/AGENTS.md
+# Gentle AI Configuration
+
+[Full persona and SDD orchestrator content]
+```
+
+<Note>
+If you have existing custom instructions in `AGENTS.md`, back them up before running Gentle AI. The file will be completely replaced.
+</Note>
+
+## MCP Configuration
+
+MCP servers are merged into the main `opencode.json` settings file:
+
+```json
+// ~/.config/opencode/opencode.json
+{
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@context7/mcp-server"]
+    }
+  }
+}
+```
+
+## Skills Configuration
+
+Skills are written to `~/.config/opencode/skills/` as markdown files:
+
+```markdown
+// ~/.config/opencode/skills/sdd-init.md
+# SDD Init
+
+Bootstrap SDD context in a project.
+```
+
+## Slash Commands
+
+OpenCode is the **only agent** that supports custom slash commands:
+
+```bash
+# ~/.config/opencode/commands/sdd.sh
+#!/bin/bash
+# Custom SDD workflow command
+echo "Initializing SDD workflow..."
+```
+
+Slash commands appear in OpenCode's command palette and can be invoked with `/command-name`.
+
+### Creating Custom Commands
+
+1. Create executable script in `~/.config/opencode/commands/`
+2. Make it executable: `chmod +x ~/.config/opencode/commands/your-command.sh`
+3. Invoke in OpenCode: `/your-command`
+
+## Installation
+
+### Auto-Install (Recommended)
+
+```bash
+gentle-ai install --agent opencode --preset full-gentleman
+```
+
+Gentle AI will detect your platform and install OpenCode using the appropriate package manager:
+- **macOS**: `brew install opencode`
+- **Linux (Ubuntu/Debian)**: `apt install opencode`
+- **Linux (Arch)**: `pacman -S opencode`
+- **Windows**: `winget install opencode`
+
+### Manual Installation
+
+1. Install OpenCode from your package manager
+2. Run Gentle AI to configure the ecosystem:
+
+```bash
+gentle-ai install --agent opencode --preset full-gentleman
+```
+
+## Verification
+
+After installation, verify your configuration:
+
+```bash
+# Check if config directory exists
+ls ~/.config/opencode
+
+# Verify skills are installed
+ls ~/.config/opencode/skills
+
+# Check system prompt
+cat ~/.config/opencode/AGENTS.md
+
+# Verify MCP config
+cat ~/.config/opencode/opencode.json
+```
+
+## Platform-Specific Paths
+
+| Platform | Config Path |
+|----------|-------------|
+| macOS/Linux | `~/.config/opencode/` |
+| Windows | `%USERPROFILE%\.config\opencode\` |

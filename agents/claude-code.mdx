@@ -1,0 +1,141 @@
+---
+title: Claude Code
+description: Configure Claude Code with the Gentleman ecosystem
+---
+
+## Overview
+
+Claude Code is fully supported with all Gentleman AI components. It's the most feature-complete agent with exclusive support for **Output Styles**.
+
+## Configuration Path
+
+```
+~/.claude/
+├── CLAUDE.md              # System prompt (markdown sections)
+├── settings.json          # Agent settings
+├── skills/               # Skill files
+│   ├── sdd-init.md
+│   ├── sdd-explore.md
+│   └── ...
+├── mcp/                  # MCP servers (one file per server)
+│   └── context7.json
+└── output-styles/        # Output style definitions
+```
+
+## Capabilities
+
+| Feature | Support | Details |
+|---------|---------|----------|
+| Skills | ✅ Yes | Full SDD orchestrator + foundation skills |
+| MCP | ✅ Yes | Separate file per server strategy |
+| Sub-agents | ✅ Yes | Full delegation support |
+| Output Styles | ✅ Yes | **Exclusive feature** - custom output formats |
+| Slash Commands | ❌ No | Not supported |
+
+## System Prompt Strategy
+
+Claude Code uses a **Markdown Sections** strategy. Content is injected into specific sections of `CLAUDE.md` without overwriting other sections:
+
+```markdown
+# CLAUDE.md
+
+## Gentle AI Configuration
+<!-- GENTLE-AI-START -->
+[Injected persona and SDD orchestrator]
+<!-- GENTLE-AI-END -->
+
+## Your Custom Sections
+[Your existing content is preserved]
+```
+
+## MCP Configuration
+
+Each MCP server gets its own JSON file in `~/.claude/mcp/`:
+
+```json
+// ~/.claude/mcp/context7.json
+{
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@context7/mcp-server"]
+    }
+  }
+}
+```
+
+<Note>
+Claude Code's separate-file MCP strategy makes it easy to manage multiple MCP servers independently.
+</Note>
+
+## Skills Configuration
+
+Skills are written to `~/.claude/skills/` as markdown files. Claude Code automatically loads all `.md` files from this directory.
+
+### Example Skill
+
+```markdown
+// ~/.claude/skills/sdd-init.md
+# SDD Init
+
+Bootstrap SDD context in a project.
+
+## Usage
+...
+```
+
+## Output Styles
+
+Claude Code is the **only agent** that supports custom output styles:
+
+```
+~/.claude/output-styles/
+└── gentleman.json
+```
+
+Output styles control how Claude Code formats responses, code blocks, and explanations.
+
+## Installation
+
+### Auto-Install (Recommended)
+
+```bash
+gentle-ai install --agent claude-code --preset full-gentleman
+```
+
+Gental AI will detect your platform and install Claude Code using the appropriate package manager:
+- **macOS**: `brew install claude-code`
+- **Linux (Ubuntu/Debian)**: `apt install claude-code`
+- **Linux (Arch)**: `pacman -S claude-code`
+- **Windows**: `winget install claude-code`
+
+### Manual Installation
+
+1. Install Claude Code from your package manager
+2. Run Gentle AI to configure the ecosystem:
+
+```bash
+gentle-ai install --agent claude-code --preset full-gentleman
+```
+
+## Verification
+
+After installation, verify your configuration:
+
+```bash
+# Check if config directory exists
+ls ~/.claude
+
+# Verify skills are installed
+ls ~/.claude/skills
+
+# Check MCP servers
+ls ~/.claude/mcp
+```
+
+## Platform-Specific Paths
+
+| Platform | Config Path |
+|----------|-------------|
+| macOS/Linux | `~/.claude/` |
+| Windows | `%USERPROFILE%\.claude\` |

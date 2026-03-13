@@ -1,0 +1,237 @@
+---
+title: Skills Component
+description: Curated coding skill library for AI agents
+---
+
+The Skills component provides a curated library of coding patterns and workflows that AI agents can reference during development. Skills are injected as markdown files into your agent's skills directory.
+
+## What Are Skills?
+
+Skills are structured knowledge documents that teach AI agents:
+
+- **Development workflows** — How to follow SDD, create proposals, write tests
+- **Language patterns** — Go testing with Bubbletea, React patterns, etc.
+- **Tool usage** — Creating new skills, using MCP servers, etc.
+
+**Before Skills**: "I don't know your team's conventions"  
+**After Skills**: "I'll follow the SDD workflow and use the patterns from `go-testing` skill"
+
+## Skill Categories
+
+### SDD (Spec-Driven Development)
+
+The 9 SDD skills are automatically installed with the SDD component:
+
+| Skill ID | Description |
+|----------|-------------|
+| `sdd-init` | Bootstrap SDD context in a project |
+| `sdd-explore` | Investigate codebase before committing to a change |
+| `sdd-propose` | Create change proposal with intent, scope, approach |
+| `sdd-spec` | Write specifications with requirements and scenarios |
+| `sdd-design` | Technical design with architecture decisions |
+| `sdd-tasks` | Break down a change into implementation tasks |
+| `sdd-apply` | Implement tasks following specs and design |
+| `sdd-verify` | Validate implementation matches specs |
+| `sdd-archive` | Sync delta specs to main specs and archive |
+
+### Foundation
+
+Foundation skills are installed with both `full-gentleman` and `ecosystem-only` presets:
+
+| Skill ID | Description |
+|----------|-------------|
+| `go-testing` | Go testing patterns including Bubbletea TUI testing |
+| `skill-creator` | Create new AI agent skills following the Agent Skills spec |
+
+## How Skills Work
+
+Each skill is a markdown file following the Agent Skills specification:
+
+```markdown
+---
+name: Go Testing
+description: Go testing patterns and Bubbletea TUI testing
+---
+
+# Go Testing Skill
+
+## When to Use
+
+- Writing Go unit tests
+- Testing Bubbletea TUI applications
+- Table-driven test patterns
+
+## Patterns
+
+### Table-Driven Tests
+
+...
+
+### Bubbletea Testing
+
+...
+```
+
+Skills are written to:
+
+- **Claude Code**: `~/.claude/skills/<skill-id>/SKILL.md`
+- **OpenCode**: `~/.config/opencode/skills/<skill-id>/SKILL.md`
+- **Gemini CLI**: `~/.gemini/skills/<skill-id>/SKILL.md`
+- **Cursor**: `~/.cursor/skills/<skill-id>/SKILL.md`
+- **VS Code Copilot**: `~/.copilot/skills/<skill-id>/SKILL.md`
+
+## Installation
+
+Skills are installed based on your preset:
+
+<Tabs>
+  <Tab title="Full Gentleman">
+    ```bash
+    gentle-ai install --agent claude-code --preset full-gentleman
+    ```
+    
+    Installs:
+    - All 9 SDD skills
+    - `go-testing`
+    - `skill-creator`
+  </Tab>
+  
+  <Tab title="Ecosystem Only">
+    ```bash
+    gentle-ai install --agent opencode --preset ecosystem-only
+    ```
+    
+    Installs:
+    - `go-testing`
+    - `skill-creator`
+    
+    (SDD skills installed separately via SDD component)
+  </Tab>
+  
+  <Tab title="Custom">
+    ```bash
+    gentle-ai install --agent cursor --skill go-testing,skill-creator
+    ```
+    
+    Installs only the specified skills.
+  </Tab>
+</Tabs>
+
+## Using Skills
+
+Skills are referenced by agents automatically when relevant context matches. You can also explicitly invoke them:
+
+### Claude Code / OpenCode
+
+```
+@skill go-testing
+@skill sdd-propose
+```
+
+### Gemini CLI
+
+```
+Use the go-testing skill to write tests for this function
+```
+
+### Cursor / VS Code Copilot
+
+Skills are loaded into context automatically. Reference them by name:
+
+```
+Follow the patterns from the go-testing skill
+```
+
+## Implementation Details
+
+The Skills component is implemented in:
+
+- `internal/components/skills/inject.go` — Skill file injection logic
+- `internal/components/skills/presets.go` — Preset-to-skill mappings
+- `assets/skills/<skill-id>/SKILL.md` — Embedded skill content
+
+### Injection Logic
+
+From `inject.go:28`:
+
+```go
+func Inject(homeDir string, adapter agents.Adapter, skillIDs []model.SkillID) (InjectionResult, error) {
+    if !adapter.SupportsSkills() {
+        return InjectionResult{Skipped: skillIDs}, nil
+    }
+    
+    skillDir := adapter.SkillsDir(homeDir)
+    if skillDir == "" {
+        return InjectionResult{Skipped: skillIDs}, nil
+    }
+    
+    for _, id := range skillIDs {
+        assetPath := "skills/" + string(id) + "/SKILL.md"
+        content, err := assets.Read(assetPath)
+        
+        path := filepath.Join(skillDir, string(id), "SKILL.md")
+        writeResult, err := filemerge.WriteFileAtomic(path, content, 0o644)
+    }
+}
+```
+
+### Error Handling
+
+Individual skill failures are logged and skipped rather than aborting the entire operation:
+
+```go
+if readErr != nil {
+    log.Printf("skills: skipping %q — embedded asset not found: %v", id, readErr)
+    skipped = append(skipped, id)
+    continue
+}
+```
+
+## Creating Custom Skills
+
+Use the `skill-creator` skill to create new skills:
+
+```
+@skill skill-creator
+
+Create a new skill for React component testing patterns
+```
+
+The skill will guide the agent through:
+
+1. Defining the skill's purpose and scope
+2. Writing clear usage instructions
+3. Providing concrete examples
+4. Following the Agent Skills specification format
+
+## Skill Directory Structure
+
+```
+~/.claude/skills/
+├── sdd-init/
+│   └── SKILL.md
+├── sdd-explore/
+│   └── SKILL.md
+├── go-testing/
+│   └── SKILL.md
+├── skill-creator/
+│   └── SKILL.md
+└── _shared/
+    ├── persistence-contract.md
+    ├── engram-convention.md
+    └── openspec-convention.md
+```
+
+The `_shared/` directory contains convention files used by multiple skills (installed by SDD component).
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Context7 MCP Server" icon="globe" href="/components/context7">
+    Add real-time library documentation
+  </Card>
+  
+  <Card title="SDD Workflow" icon="diagram-project" href="/components/sdd">
+    Learn about the 9-phase development process
+  </Card>
+</CardGroup>

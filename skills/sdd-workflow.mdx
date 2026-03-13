@@ -1,0 +1,235 @@
+---
+title: SDD Workflow
+description: Complete 9-phase Spec-Driven Development workflow - plan before you code
+---
+
+The **SDD (Spec-Driven Development)** workflow is a 9-phase methodology for planning, implementing, and verifying changes before writing code. It's designed for AI agents to work systematically with full context.
+
+## What is SDD?
+
+SDD flips the traditional "code first, document later" approach:
+
+**Traditional**: Code → Debug → Test → Document (maybe)
+
+**SDD**: Explore → Propose → Spec → Design → Tasks → Apply → Verify → Archive
+
+The result: fewer rewrites, better architecture decisions, and a complete audit trail.
+
+## The 9 Phases
+
+<Steps>
+  <Step title="Init">
+    Bootstrap SDD context in your project
+    
+    **Input**: Project directory
+    
+    **Output**: Detected stack, conventions, and initialized persistence backend
+    
+    ```bash
+    # Example
+    gentle-ai install --skill sdd-init
+    # Then in your AI agent:
+    /sdd-init
+    ```
+  </Step>
+
+  <Step title="Explore">
+    Investigate the codebase before committing to a change
+    
+    **Input**: Topic or feature to explore
+    
+    **Output**: Analysis of current state, affected areas, approaches, and risks
+    
+    This phase is RESEARCH only - no code written.
+  </Step>
+
+  <Step title="Propose">
+    Create change proposal with intent, scope, and approach
+    
+    **Input**: Exploration analysis or direct user description
+    
+    **Output**: `proposal.md` with:
+    - Intent (why this change)
+    - Scope (what's in, what's out)
+    - Approach (how we'll solve it)
+    - Risks and rollback plan
+  </Step>
+
+  <Step title="Spec">
+    Write specifications with requirements and scenarios
+    
+    **Input**: Proposal
+    
+    **Output**: Delta specs using Given/When/Then format and RFC 2119 keywords
+    
+    Specs describe **WHAT** the system must do, not **HOW**.
+    
+    ```markdown
+    ### Requirement: Session Expiration
+    
+    The system MUST expire user sessions after 30 minutes of inactivity.
+    
+    #### Scenario: Active session
+    - GIVEN a user logged in 20 minutes ago
+    - WHEN the user makes a request
+    - THEN the session MUST remain valid
+    - AND the expiration timer MUST reset
+    ```
+  </Step>
+
+  <Step title="Design">
+    Technical design with architecture decisions
+    
+    **Input**: Proposal and specs
+    
+    **Output**: `design.md` with:
+    - Technical approach
+    - Architecture decisions with rationale
+    - Data flow diagrams
+    - File changes table
+    - Testing strategy
+    
+    Design describes **HOW** we'll implement the specs.
+  </Step>
+
+  <Step title="Tasks">
+    Break down the change into implementation tasks
+    
+    **Input**: Proposal, specs, and design
+    
+    **Output**: `tasks.md` with concrete, actionable tasks organized by phase
+    
+    ```markdown
+    ## Phase 1: Foundation
+    - [ ] 1.1 Create `internal/auth/middleware.go` with JWT validation
+    - [ ] 1.2 Add `AuthConfig` struct to `internal/config/config.go`
+    
+    ## Phase 2: Core Implementation
+    - [ ] 2.1 Implement `ValidateToken()` method
+    - [ ] 2.2 Add session expiration logic
+    ```
+  </Step>
+
+  <Step title="Apply">
+    Implement tasks following specs and design
+    
+    **Input**: Tasks to implement
+    
+    **Output**: Actual code, marked tasks, progress report
+    
+    Supports both standard and TDD workflows:
+    - **Standard**: Write code → Mark complete
+    - **TDD**: RED (failing test) → GREEN (passing code) → REFACTOR
+  </Step>
+
+  <Step title="Verify">
+    Validate implementation matches specs
+    
+    **Input**: Completed implementation
+    
+    **Output**: Verification report with:
+    - Task completeness check
+    - Spec compliance matrix (behavioral validation)
+    - Build and test execution results
+    - Coverage validation
+    
+    **Critical**: Specs are only COMPLIANT when tests exist AND pass.
+  </Step>
+
+  <Step title="Archive">
+    Sync delta specs to main specs and archive the change
+    
+    **Input**: Verified change
+    
+    **Output**: Updated main specs, archived change folder
+    
+    This completes the SDD cycle and updates the source of truth.
+  </Step>
+</Steps>
+
+## When to Use Each Phase
+
+| Phase | Use When | Skip When |
+|-------|----------|----------|
+| Init | First time using SDD in a project | Already initialized |
+| Explore | Feature is complex or unfamiliar | Trivial change, well understood |
+| Propose | ANY significant change | Typo fixes, formatting |
+| Spec | Behavior changes | Internal refactors (no external behavior change) |
+| Design | Non-trivial implementation | One-line changes |
+| Tasks | Multi-step implementation | Single atomic change |
+| Apply | Always | Never (this is where code happens) |
+| Verify | Always | Never (quality gate) |
+| Archive | Change complete and verified | Change abandoned |
+
+## Persistence Modes
+
+SDD supports multiple backends for artifact storage:
+
+| Mode | Storage | Use Case |
+|------|---------|----------|
+| `engram` | Persistent cross-session memory | When Engram component is installed |
+| `openspec` | Filesystem (`openspec/` directory) | Traditional file-based workflow |
+| `hybrid` | Both Engram + filesystem | Best of both worlds |
+| `none` | Ephemeral (conversation only) | Quick explorations |
+
+## Example Flow
+
+```bash
+# 1. Initialize SDD in your project
+/sdd-init
+
+# 2. Start a new change
+/sdd-explore "add dark mode support"
+
+# 3. Create proposal
+/sdd-propose add-dark-mode
+
+# 4. Write specs
+/sdd-spec add-dark-mode
+
+# 5. Design the solution
+/sdd-design add-dark-mode
+
+# 6. Break down into tasks
+/sdd-tasks add-dark-mode
+
+# 7. Implement tasks
+/sdd-apply add-dark-mode --tasks 1.1-1.3
+
+# 8. Verify implementation
+/sdd-verify add-dark-mode
+
+# 9. Archive the change
+/sdd-archive add-dark-mode
+```
+
+## Benefits
+
+<CardGroup cols={2}>
+  <Card title="Better Decisions" icon="lightbulb">
+    Explore and compare approaches before committing
+  </Card>
+  <Card title="Clear Scope" icon="bullseye">
+    Explicit in-scope and out-of-scope items prevent scope creep
+  </Card>
+  <Card title="Audit Trail" icon="file-lines">
+    Every decision and rationale is documented
+  </Card>
+  <Card title="Quality Gate" icon="shield-check">
+    Verify phase ensures specs match implementation
+  </Card>
+</CardGroup>
+
+## Learn More
+
+<CardGroup cols={3}>
+  <Card title="Go Testing" icon="flask" href="/skills/go-testing">
+    Testing patterns for the Apply phase
+  </Card>
+  <Card title="Skill Creator" icon="plus" href="/skills/skill-creator">
+    Create custom workflow skills
+  </Card>
+  <Card title="Engram" icon="brain" href="/components/engram">
+    Persistent memory backend
+  </Card>
+</CardGroup>

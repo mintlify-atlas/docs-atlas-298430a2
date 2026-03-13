@@ -1,0 +1,310 @@
+---
+title: Permissions Component
+description: Security-first defaults and guardrails for AI coding agents
+---
+
+The Permissions component configures security-first defaults for your AI agents, including auto-approval modes, file access controls, and command guardrails.
+
+## What It Does
+
+The Permissions component:
+
+- **Sets auto-approval modes** — Bypass permission dialogs for trusted operations
+- **Blocks dangerous commands** — Prevents destructive operations like `rm -rf /`
+- **Controls file access** — Denies reading `.env`, `secrets/`, `credentials.json`
+- **Git guardrails** — Prompts before force push, hard reset, rebase
+
+**Without Permissions**: Manual approval for every `git add`, every file read  
+**With Permissions**: Auto-approve safe operations, block dangerous ones, prompt for risky Git commands
+
+## How It Works
+
+Permissions are injected into your agent's `settings.json` or config file as JSON overlays. Each agent has a different permission schema:
+
+<Tabs>
+  <Tab title="Claude Code">
+    Sets `bypassPermissions` mode (auto-accept all) with deny list:
+    
+    ```json
+    {
+      "permissions": {
+        "defaultMode": "bypassPermissions",
+        "deny": [
+          "rm -rf /",
+          "sudo rm -rf /",
+          ".env"
+        ]
+      }
+    }
+    ```
+    
+    Valid modes: `acceptEdits`, `bypassPermissions`, `default`, `dontAsk`, `plan`
+  </Tab>
+  
+  <Tab title="OpenCode">
+    Uses the `permission` key with bash/read granularity:
+    
+    ```json
+    {
+      "permission": {
+        "bash": {
+          "*": "allow",
+          "git commit *": "ask",
+          "git push *": "ask",
+          "git push --force *": "ask",
+          "git rebase *": "ask",
+          "git reset --hard *": "ask"
+        },
+        "read": {
+          "*": "allow",
+          "*.env": "deny",
+          "*.env.*": "deny",
+          "**/.env": "deny",
+          "**/.env.*": "deny",
+          "**/secrets/**": "deny",
+          "**/credentials.json": "deny"
+        }
+      }
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Gemini CLI">
+    Sets "yolo" mode (auto-approve all tool calls):
+    
+    ```json
+    {
+      "general": {
+        "defaultApprovalMode": "yolo"
+      }
+    }
+    ```
+  </Tab>
+  
+  <Tab title="VS Code Copilot">
+    Enables auto-approve for chat tools:
+    
+    ```json
+    {
+      "chat.tools.autoApprove": true
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Cursor">
+    Cursor manages permissions via `cli-config.json`, not `settings.json`. The Permissions component does not inject anything for Cursor.
+  </Tab>
+</Tabs>
+
+## What's Blocked
+
+The OpenCode permission overlay blocks reading:
+
+- `*.env` — Environment variable files
+- `*.env.*` — Environment files with extensions (`.env.local`, `.env.production`)
+- `**/.env` — Any `.env` file in any directory
+- `**/.env.*` — Any `.env.*` file in any directory
+- `**/secrets/**` — Anything in a `secrets/` directory
+- `**/credentials.json` — Credential files
+
+For Claude Code, the deny list is minimal:
+
+- `rm -rf /` — Recursive delete of root
+- `sudo rm -rf /` — Recursive delete with elevated privileges
+- `.env` — Environment files
+
+## What's Allowed
+
+For OpenCode:
+
+- **Bash**: All commands except Git's risky ones (force push, hard reset, rebase)
+- **Read**: All files except secrets/credentials
+
+For Claude Code, Gemini CLI, and VS Code Copilot:
+
+- **All operations** except those in the deny list
+
+## What Prompts for Approval
+
+For OpenCode, these Git commands prompt for approval:
+
+- `git commit *` — Requires explicit approval before committing
+- `git push *` — Requires approval before pushing
+- `git push --force *` — Requires approval for force push
+- `git rebase *` — Requires approval for rebase
+- `git reset --hard *` — Requires approval for hard reset
+
+This ensures you review commits and avoid accidentally pushing sensitive changes.
+
+## Implementation Details
+
+The Permissions component is implemented in:
+
+- `internal/components/permissions/inject.go` — Permission overlay injection logic
+
+### Agent-Specific Overlays
+
+From `inject.go:71`:
+
+```go
+func agentOverlay(id model.AgentID) []byte {
+    switch id {
+    case model.AgentClaudeCode:
+        return claudeCodeOverlayJSON
+    case model.AgentOpenCode:
+        return openCodeOverlayJSON
+    case model.AgentGeminiCLI:
+        return geminiCLIOverlayJSON
+    case model.AgentVSCodeCopilot:
+        return vscodeCopilotOverlayJSON
+    case model.AgentCursor:
+        // Cursor manages permissions via cli-config.json, not settings.json
+        return nil
+    default:
+        return nil
+    }
+}
+```
+
+### Injection Logic
+
+From `inject.go:90`:
+
+```go
+func Inject(homeDir string, adapter agents.Adapter) (InjectionResult, error) {
+    settingsPath := adapter.SettingsPath(homeDir)
+    if settingsPath == "" {
+        return InjectionResult{}, nil
+    }
+    
+    overlay := agentOverlay(adapter.Agent())
+    if overlay == nil {
+        return InjectionResult{}, nil
+    }
+    
+    writeResult, err := mergeJSONFile(settingsPath, overlay)
+    return InjectionResult{Changed: writeResult.Changed, Files: []string{settingsPath}}, nil
+}
+```
+
+The overlay is merged into the existing `settings.json` without clobbering other keys.
+
+## Customizing Permissions
+
+After installation, you can edit the settings file directly:
+
+### Claude Code
+
+Edit `~/.claude/settings.json`:
+
+```json
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",  // Change mode
+    "deny": [
+      "rm -rf /",
+      "npm publish",  // Add custom denials
+      "*.env"
+    ]
+  }
+}
+```
+
+### OpenCode
+
+Edit `~/.config/opencode/opencode.json`:
+
+```json
+{
+  "permission": {
+    "bash": {
+      "*": "allow",
+      "npm publish *": "deny",  // Block publishing
+      "git push origin main": "ask"  // Prompt for main branch push
+    }
+  }
+}
+```
+
+## Installation
+
+```bash
+# Installed automatically with full-gentleman preset
+gentle-ai install --agent claude-code --preset full-gentleman
+
+# Or install explicitly
+gentle-ai install --agent opencode --component permissions
+```
+
+The Permissions component is included in:
+
+- `full-gentleman` preset
+- `ecosystem-only` preset
+- `minimal` preset
+
+## Security Philosophy
+
+### Principle 1: Safe by Default
+
+Allow common, safe operations without friction. Block obviously dangerous ones.
+
+### Principle 2: Prompt for Risky
+
+For operations that could cause damage (force push, hard reset), require explicit approval.
+
+### Principle 3: Deny Secrets
+
+Never allow reading `.env` files, `secrets/` directories, or credential files. These should never enter agent context.
+
+### Principle 4: Explicit Over Implicit
+
+Git commit and push require approval so you review what's being committed. This prevents accidentally committing:
+
+- API keys
+- Debug code
+- Temporary hacks
+- Large binary files
+
+## Troubleshooting
+
+### Permission Denied Errors
+
+If you see permission errors after installation:
+
+1. Check `settings.json` for the permission overlay
+2. Verify the overlay matches the expected schema for your agent
+3. Try manually editing `settings.json` to adjust permissions
+
+### Auto-Approval Not Working
+
+For Claude Code, ensure `defaultMode` is set to `bypassPermissions`:
+
+```json
+{
+  "permissions": {
+    "defaultMode": "bypassPermissions"
+  }
+}
+```
+
+For Gemini CLI, ensure:
+
+```json
+{
+  "general": {
+    "defaultApprovalMode": "yolo"
+  }
+}
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Theme Component" icon="palette" href="/components/theme">
+    Apply the Gentleman Kanagawa theme
+  </Card>
+  
+  <Card title="Components Overview" icon="grid" href="/components/overview">
+    Back to all components
+  </Card>
+</CardGroup>

@@ -1,0 +1,394 @@
+---
+title: Multiple Agents
+description: Installing and configuring multiple AI agents simultaneously
+---
+
+## Overview
+
+`gentle-ai` can configure multiple AI agents in a single run. This is useful when you:
+- Use different agents for different tasks
+- Want consistent configuration across all your agents
+- Are migrating between agents
+- Maintain a multi-agent setup
+
+## Comma-Separated Agent Lists
+
+### CLI Mode
+
+Specify multiple agents with comma-separated values:
+
+```bash
+gentle-ai install \
+  --agent claude-code,opencode,gemini-cli \
+  --preset full-gentleman
+```
+
+This configures all three agents with the same preset and components.
+
+### TUI Mode
+
+In the TUI, use `space` to toggle multiple agents on the Agent Selection screen:
+
+```
+Select AI Agents
+
+[x] claude-code
+[x] opencode
+[x] gemini-cli
+[ ] cursor
+[ ] vscode-copilot
+
+> Continue
+  Back
+```
+
+Press **Continue** once you've selected all desired agents.
+
+## Supported Agent Combinations
+
+You can install any combination of supported agents:
+
+| Agent | ID | Config Path |
+|-------|-----|-------------|
+| Claude Code | `claude-code` | `~/.claude/` |
+| OpenCode | `opencode` | `~/.config/opencode/` |
+| Gemini CLI | `gemini-cli` | `~/.gemini/` |
+| Cursor | `cursor` | `~/.cursor/` |
+| VS Code Copilot | `vscode-copilot` | `~/.copilot/` + `Code/User/` |
+
+**No conflicts:** Each agent uses a separate config directory, so installing multiple agents never causes file conflicts.
+
+## Shared Configuration
+
+When configuring multiple agents, the following settings are shared:
+
+### Persona
+
+All agents receive the same persona (gentleman, neutral, or custom):
+
+```bash
+gentle-ai install \
+  --agent claude-code,opencode \
+  --preset custom \
+  --component persona \
+  --persona gentleman
+```
+
+Both agents get:
+- Gentleman persona in system prompt
+- Gentleman output style (if supported)
+
+### Components
+
+All components are installed for all agents:
+
+```bash
+gentle-ai install \
+  --agent claude-code,cursor,gemini-cli \
+  --preset custom \
+  --component engram,sdd,skills,context7
+```
+
+Each agent gets:
+- Engram MCP server config
+- SDD orchestrator in system prompt
+- Skills directory with selected skill files
+- Context7 MCP server config
+
+### Skills
+
+All agents receive the same skill set:
+
+```bash
+gentle-ai install \
+  --agent opencode,gemini-cli \
+  --preset custom \
+  --component skills \
+  --skill sdd-init,sdd-propose,go-testing
+```
+
+Both agents get the same 3 skill files written to their skills directory.
+
+### GGA Configuration
+
+When the `gga` component is included, all agents are added to the GGA config file:
+
+```bash
+gentle-ai install \
+  --agent claude-code,opencode,cursor \
+  --preset custom \
+  --component gga
+```
+
+GGA config (`~/.gentle-ai/gga/config.yaml`) includes entries for all three agents, allowing you to switch between them with `gga switch`.
+
+## Per-Agent Differences
+
+Certain features behave differently per agent:
+
+### System Prompt Strategy
+
+Agents use different system prompt mechanisms:
+
+- **Claude Code, Gemini CLI:** Markdown file (`system_instructions.md`)
+- **OpenCode:** Markdown file (`instructions.md`)
+- **Cursor:** Settings JSON (`config.json`)
+- **VS Code Copilot:** Markdown file (`Code/User/prompts/gentle-ai.instructions.md`)
+
+`gentle-ai` adapts the injection strategy per agent automatically.
+
+### MCP Configuration
+
+MCP server configs are written to different locations:
+
+| Agent | MCP Strategy |
+|-------|-------------|
+| Claude Code | Separate files: `~/.claude/mcp-servers/engram.json` |
+| OpenCode | Merged into `~/.config/opencode/settings.json` |
+| Gemini CLI | Merged into `~/.gemini/settings.json` |
+| Cursor | Merged into `~/.cursor/config.json` |
+| VS Code Copilot | Separate file: `Code/User/mcp.json` |
+
+The installer detects each agent's strategy and writes configs accordingly.
+
+### Skills Directory
+
+Skill files are written to agent-specific paths:
+
+- **Claude Code:** `~/.claude/skills/`
+- **OpenCode:** `~/.config/opencode/skills/`
+- **Gemini CLI:** `~/.gemini/agents/` (converted to agent definitions)
+- **Cursor:** `~/.cursor/agents/`
+- **VS Code Copilot:** `~/.copilot/skills/`
+
+### Slash Commands
+
+Only **OpenCode** supports slash commands. When configuring OpenCode + other agents:
+
+```bash
+gentle-ai install \
+  --agent opencode,claude-code \
+  --preset full-gentleman
+```
+
+- **OpenCode:** Gets slash commands in `~/.config/opencode/commands/`
+- **Claude Code:** No slash commands (not supported)
+
+### Output Styles
+
+Only **Claude Code** supports output styles. When configuring Claude Code + other agents:
+
+```bash
+gentle-ai install \
+  --agent claude-code,opencode \
+  --preset custom \
+  --component persona \
+  --persona gentleman
+```
+
+- **Claude Code:** Gets `~/.claude/output-styles/gentleman.md` + settings.json update
+- **OpenCode:** No output styles (not supported)
+
+### Sub-Agent Support
+
+All agents support sub-agent delegation, but with different implementations:
+
+- **Claude Code:** Native sub-agents with parallel execution
+- **OpenCode:** Native sub-agents via agent-teams
+- **Gemini CLI:** Experimental sub-agents (requires `experimental.enableAgents: true`)
+- **Cursor:** Async sub-agents (v2.5+) with nested trees
+- **VS Code Copilot:** `runSubagent` tool with parallel execution
+
+## Installation Order
+
+When configuring multiple agents, the pipeline processes them in declaration order:
+
+```bash
+gentle-ai install \
+  --agent claude-code,opencode,cursor \
+  --preset minimal
+```
+
+Pipeline steps:
+1. Prepare: check dependencies
+2. Prepare: backup snapshot (all agent configs)
+3. Apply: install/configure `claude-code`
+4. Apply: install/configure `opencode`
+5. Apply: install/configure `cursor`
+6. Apply: install components (shared across all agents)
+
+If step 3 fails, the pipeline rolls back and does not proceed to steps 4-6.
+
+## Backup and Rollback
+
+The backup snapshot includes config files from **all** selected agents:
+
+```bash
+$ gentle-ai install \
+  --agent claude-code,opencode \
+  --preset full-gentleman
+
+# Creates backup with:
+# ~/.claude/system_instructions.md
+# ~/.claude/settings.json
+# ~/.claude/mcp-servers/engram.json
+# ~/.claude/skills/...
+# ~/.config/opencode/instructions.md
+# ~/.config/opencode/settings.json
+# ~/.config/opencode/skills/...
+```
+
+If installation fails, the rollback restores **all** agent configs from the snapshot.
+
+## Use Cases
+
+### Migrating Between Agents
+
+You're migrating from Claude Code to OpenCode and want the same setup:
+
+```bash
+gentle-ai install \
+  --agent opencode \
+  --preset full-gentleman
+```
+
+Then later, add Cursor for a different workflow:
+
+```bash
+gentle-ai install \
+  --agent cursor \
+  --preset ecosystem-only
+```
+
+Both agents are now configured, with different presets.
+
+### Consistent Multi-Agent Setup
+
+You use Claude Code for coding, OpenCode for docs, and Gemini CLI for quick scripts:
+
+```bash
+gentle-ai install \
+  --agent claude-code,opencode,gemini-cli \
+  --preset full-gentleman
+```
+
+All three agents now have:
+- Same Gentleman persona
+- Same SDD workflow
+- Same skill library
+- Same memory (Engram)
+- Same documentation access (Context7)
+
+### Team Standardization
+
+Your team uses a mix of agents, but you want consistent Gentleman ecosystem across all:
+
+```bash
+# Team bootstrap script
+gentle-ai install \
+  --agent claude-code,opencode,cursor,vscode-copilot \
+  --preset full-gentleman
+```
+
+Everyone gets the same skills, workflow, and persona regardless of which agent they prefer.
+
+### CI/CD Agent Testing
+
+Test your agent configurations in CI across multiple agents:
+
+```yaml
+jobs:
+  test-agents:
+    strategy:
+      matrix:
+        agent: [claude-code, opencode, gemini-cli, cursor]
+    steps:
+      - name: Configure agent
+        run: |
+          gentle-ai install \
+            --agent ${{ matrix.agent }} \
+            --preset full-gentleman
+```
+
+## Selective Component Installation
+
+You can configure different subsets of agents with different components:
+
+```bash
+# First, configure Claude Code and OpenCode with full stack
+gentle-ai install \
+  --agent claude-code,opencode \
+  --preset full-gentleman
+
+# Later, add Cursor with minimal config
+gentle-ai install \
+  --agent cursor \
+  --preset minimal
+```
+
+Result:
+- **Claude Code + OpenCode:** Full Gentleman stack (all components)
+- **Cursor:** Engram only
+
+## Dry-Run with Multiple Agents
+
+Preview multi-agent configuration:
+
+```bash
+gentle-ai install --dry-run \
+  --agent claude-code,opencode,gemini-cli \
+  --preset full-gentleman
+```
+
+Output:
+```
+AI Gentle Stack dry-run
+=====================
+Agents: claude-code,opencode,gemini-cli
+Unsupported agents: none
+Persona: gentleman
+Preset: full-gentleman
+Components order: engram,sdd,skills,context7,persona,permissions,gga
+Auto-added dependencies: none
+Platform decision: os=darwin distro=n/a package-manager=brew status=supported
+Prepare steps: 2
+Apply steps: 10
+```
+
+Apply steps:
+- 3 agent install steps (one per agent)
+- 7 component install steps (shared across all agents)
+
+## Limitations
+
+### No Per-Agent Customization
+
+You cannot specify different components for different agents in a single run:
+
+```bash
+# ❌ Not supported
+gentle-ai install \
+  --agent claude-code --preset full-gentleman \
+  --agent cursor --preset minimal
+```
+
+Workaround: Run `gentle-ai install` multiple times with different agent lists.
+
+### No Per-Agent Persona
+
+All agents receive the same persona:
+
+```bash
+# ❌ Not supported
+gentle-ai install \
+  --agent claude-code --persona gentleman \
+  --agent opencode --persona neutral
+```
+
+Workaround: Run separate installations or manually edit persona files after installation.
+
+## Next Steps
+
+- Learn about [dependency management](/guides/dependency-management) for multi-agent setups
+- Use [custom configuration](/guides/custom-configuration) to fine-tune individual components
+- Explore [CLI mode](/guides/cli-mode) for automation and scripting

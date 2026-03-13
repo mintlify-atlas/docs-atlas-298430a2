@@ -1,0 +1,451 @@
+---
+title: "Skills Reference"
+description: "Complete list of all Gentle AI skills"
+---
+
+## Overview
+
+Skills are reusable patterns and workflows that agents can invoke by name. They provide templates, guidelines, and examples for common development tasks.
+
+## Total Skills: 11
+
+- **SDD Skills:** 9
+- **Foundation Skills:** 2
+
+## Skills by Category
+
+### SDD (Spec-Driven Development)
+
+9 skills that implement the SDD workflow phases:
+
+| Skill ID | Name | Priority | Description |
+|----------|------|----------|-------------|
+| `sdd-init` | SDD Init | P0 | Bootstrap SDD context in a project |
+| `sdd-explore` | SDD Explore | P0 | Investigate codebase before committing to a change |
+| `sdd-propose` | SDD Propose | P0 | Create change proposal with intent, scope, approach |
+| `sdd-spec` | SDD Spec | P0 | Write specifications with requirements and scenarios |
+| `sdd-design` | SDD Design | P0 | Technical design with architecture decisions |
+| `sdd-tasks` | SDD Tasks | P0 | Break down a change into implementation tasks |
+| `sdd-apply` | SDD Apply | P0 | Implement tasks following specs and design |
+| `sdd-verify` | SDD Verify | P0 | Validate implementation matches specs |
+| `sdd-archive` | SDD Archive | P0 | Sync delta specs to main specs and archive |
+
+### Foundation
+
+2 skills for testing and skill creation:
+
+| Skill ID | Name | Priority | Category | Description |
+|----------|------|----------|----------|-------------|
+| `go-testing` | Go Testing | P0 | testing | Go testing patterns including Bubbletea TUI testing |
+| `skill-creator` | Skill Creator | P0 | workflow | Create new AI agent skills following the Agent Skills spec |
+
+## Skill Details
+
+### SDD Skills
+
+#### sdd-init
+
+**Bootstrap SDD context in a project.**
+
+**When to use:**
+- Starting a new project with SDD workflow
+- Initializing SDD in an existing project
+- First-time SDD setup
+
+**What it provides:**
+- Directory structure setup (`.sdd/`, `.sdd/delta/`, `.sdd/archive/`)
+- Initial context files
+- Project initialization checklist
+
+**Invocation:**
+```
+User: "Use sdd-init to set up SDD in this project"
+```
+
+---
+
+#### sdd-explore
+
+**Investigate codebase before committing to a change.**
+
+**When to use:**
+- Understanding existing code before making changes
+- Analyzing impact of proposed changes
+- Researching implementation patterns
+
+**What it provides:**
+- Exploration guidelines
+- Code analysis patterns
+- Documentation review checklist
+- Dependency mapping techniques
+
+**Invocation:**
+```
+User: "Use sdd-explore to understand how authentication works in this codebase"
+```
+
+---
+
+#### sdd-propose
+
+**Create change proposal with intent, scope, and approach.**
+
+**When to use:**
+- Proposing a new feature
+- Planning a refactor
+- Documenting a bug fix approach
+
+**What it provides:**
+- Proposal template (intent, scope, approach, alternatives)
+- Risk assessment guidelines
+- Stakeholder communication format
+
+**Output file:**
+- `.sdd/delta/PROPOSAL.md`
+
+**Invocation:**
+```
+User: "Use sdd-propose to create a proposal for adding user authentication"
+```
+
+---
+
+#### sdd-spec
+
+**Write specifications with requirements and scenarios.**
+
+**When to use:**
+- After proposal is approved
+- Defining precise requirements
+- Before design phase
+
+**What it provides:**
+- Specification template (requirements, scenarios, edge cases)
+- Acceptance criteria format
+- User story patterns
+
+**Output file:**
+- `.sdd/delta/SPEC.md`
+
+**Invocation:**
+```
+User: "Use sdd-spec to write specifications for the authentication feature"
+```
+
+---
+
+#### sdd-design
+
+**Technical design with architecture decisions.**
+
+**When to use:**
+- After specifications are complete
+- Planning implementation architecture
+- Making technical decisions
+
+**What it provides:**
+- Design document template (architecture, decisions, trade-offs)
+- ADR (Architecture Decision Record) format
+- Diagram guidelines
+
+**Output file:**
+- `.sdd/delta/DESIGN.md`
+
+**Invocation:**
+```
+User: "Use sdd-design to create the technical design for authentication"
+```
+
+---
+
+#### sdd-tasks
+
+**Break down a change into implementation tasks.**
+
+**When to use:**
+- After design is complete
+- Before implementation starts
+- Planning parallel work streams
+
+**What it provides:**
+- Task breakdown template
+- Dependency graph guidelines
+- Sub-agent delegation patterns
+
+**Output file:**
+- `.sdd/delta/TASKS.md`
+
+**Invocation:**
+```
+User: "Use sdd-tasks to break down the authentication feature into tasks"
+```
+
+---
+
+#### sdd-apply
+
+**Implement tasks following specs and design.**
+
+**When to use:**
+- After tasks are defined
+- During implementation phase
+- Executing planned work
+
+**What it provides:**
+- Implementation guidelines
+- Code review checklist
+- Testing requirements
+- Documentation requirements
+
+**Invocation:**
+```
+User: "Use sdd-apply to implement the authentication tasks"
+```
+
+---
+
+#### sdd-verify
+
+**Validate implementation matches specs.**
+
+**When to use:**
+- After implementation is complete
+- Before archiving
+- During QA phase
+
+**What it provides:**
+- Verification checklist
+- Spec-to-code mapping validation
+- Test coverage requirements
+- Acceptance criteria review
+
+**Invocation:**
+```
+User: "Use sdd-verify to validate the authentication implementation"
+```
+
+---
+
+#### sdd-archive
+
+**Sync delta specs to main specs and archive.**
+
+**When to use:**
+- After verification passes
+- Completing the SDD cycle
+- Finalizing documentation
+
+**What it provides:**
+- Archive process guidelines
+- Delta-to-main sync patterns
+- Version tagging recommendations
+- Retrospective template
+
+**Output:**
+- Moves `.sdd/delta/*` to `.sdd/archive/<timestamp>/`
+- Updates main specs in `.sdd/`
+
+**Invocation:**
+```
+User: "Use sdd-archive to archive the authentication work"
+```
+
+---
+
+### Foundation Skills
+
+#### go-testing
+
+**Go testing patterns including Bubbletea TUI testing.**
+
+**Category:** testing
+**Priority:** P0
+
+**When to use:**
+- Writing tests for Go projects
+- Testing Bubbletea TUI applications
+- Implementing table-driven tests
+- Mocking dependencies
+
+**What it provides:**
+- Go testing best practices
+- Table-driven test patterns
+- Bubbletea TUI testing strategies
+- Mock and stub patterns
+- Golden file testing
+- Test fixture management
+
+**Example patterns:**
+- `testing.T` usage
+- `t.Run()` subtests
+- `testdata/` organization
+- Bubbletea `tea.Model` testing
+- `Update()` and `View()` verification
+
+**Invocation:**
+```
+User: "Use the go-testing skill to write tests for this TUI component"
+```
+
+---
+
+#### skill-creator
+
+**Create new AI agent skills following the Agent Skills spec.**
+
+**Category:** workflow
+**Priority:** P0
+
+**When to use:**
+- Creating custom skills for your workflow
+- Extending the Gentle AI skill library
+- Documenting reusable patterns
+
+**What it provides:**
+- Skill file template (SKILL.md format)
+- Metadata requirements (title, description, tags)
+- Content guidelines:
+  - Overview section
+  - When to use this skill
+  - Step-by-step instructions
+  - Examples
+  - Pitfalls and anti-patterns
+  - References
+- Code example patterns
+- Skill testing recommendations
+
+**Output:**
+- New skill file in `~/.claude/skills/<skill-name>/SKILL.md`
+
+**Invocation:**
+```
+User: "Use the skill-creator skill to create a new skill for API testing"
+```
+
+**Guidelines from skill-creator:**
+- Keep code examples minimal and focused
+- Provide context for when to use vs not use
+- Include real-world examples
+- Link to authoritative references
+- Use clear, concise language
+
+---
+
+## Skills by Preset
+
+### full-gentleman
+
+**All 11 skills:**
+- 9 SDD skills
+- 2 foundation skills
+
+### ecosystem-only
+
+**All 11 skills:**
+- 9 SDD skills
+- 2 foundation skills
+
+### minimal
+
+**9 SDD skills only (internal):**
+- SDD skills are included internally as part of the SDD orchestrator
+- Foundation skills are excluded
+- No explicit skills component installed
+
+### custom
+
+**Manual selection:**
+- Use `--skill` flag to choose specific skills
+
+## Using Skills
+
+### Installation
+
+```bash
+# Install all skills (preset)
+gentle-ai install --agent claude-code --preset full-gentleman
+
+# Install specific skills
+gentle-ai install --agent opencode --component skills --skill go-testing,skill-creator
+
+# Install SDD skills only
+gentle-ai install --agent cursor --component skills --preset minimal
+```
+
+### Invocation
+
+Skills are invoked by name in conversation:
+
+```
+User: "Use the sdd-init skill to set up this project"
+Agent: [Reads ~/.claude/skills/sdd-init/SKILL.md and follows instructions]
+```
+
+```
+User: "Use the go-testing skill to write tests for this function"
+Agent: [Applies Go testing patterns from skill file]
+```
+
+### Skill File Locations
+
+| Agent | Skills Directory |
+|-------|------------------|
+| Claude Code | `~/.claude/skills/` |
+| OpenCode | `~/.config/opencode/skills/` |
+| Gemini CLI | `~/.gemini/agents/` (experimental) |
+| Cursor | `~/.cursor/skills/` |
+| VS Code Copilot | `~/.copilot/skills/` |
+
+### Skill File Structure
+
+```
+~/.claude/skills/
+  _shared/
+    persistence-contract.md
+    engram-convention.md
+    openspec-convention.md
+  sdd-init/
+    SKILL.md
+  sdd-explore/
+    SKILL.md
+  ...
+  go-testing/
+    SKILL.md
+  skill-creator/
+    SKILL.md
+```
+
+## Creating Custom Skills
+
+Use the `skill-creator` skill to create new skills:
+
+1. Install skill-creator:
+   ```bash
+   gentle-ai install --agent claude-code --component skills --skill skill-creator
+   ```
+
+2. Create new skill:
+   ```
+   User: "Use the skill-creator skill to create a skill for React testing"
+   ```
+
+3. Agent generates:
+   ```
+   ~/.claude/skills/react-testing/SKILL.md
+   ```
+
+4. Review and customize the generated skill file
+
+5. Use the new skill:
+   ```
+   User: "Use the react-testing skill to test this component"
+   ```
+
+## Skill Priority
+
+All current skills are marked as **P0 (Priority 0)**, meaning they are considered essential for the Gentle AI workflow.
+
+Future releases may introduce:
+- **P1:** Recommended skills
+- **P2:** Optional skills
+- **P3:** Experimental skills

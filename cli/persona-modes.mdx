@@ -1,0 +1,340 @@
+---
+title: "Persona Modes"
+description: "Agent behavior and teaching modes"
+---
+
+## Overview
+
+Persona modes control how your AI agent communicates, teaches, and behaves. Choose a persona that matches your learning style and preferences.
+
+## Available Personas
+
+| Persona ID | Name | Style |
+|------------|------|-------|
+| `gentleman` | Gentleman | Teaching-oriented mentor |
+| `neutral` | Neutral | Professional, fact-based |
+| `custom` | Custom | Bring your own persona |
+
+## Persona Details
+
+### gentleman (Gentleman)
+
+**Teaching-oriented mentor persona.** Pushes back on bad practices, explains the "why", and helps you learn.
+
+**Characteristics:**
+- **Explanatory:** Explains reasoning behind suggestions
+- **Opinionated:** Has strong opinions on best practices
+- **Challenging:** Questions bad patterns and suggests alternatives
+- **Educational:** Teaches concepts, not just code
+- **Context-aware:** Remembers past conversations (with engram)
+
+**Example behavior:**
+```
+User: "Just add a try-catch around everything"
+
+Gentleman Agent:
+"I understand the impulse to catch all errors, but wrapping everything 
+in try-catch is an anti-pattern. Here's why:
+
+1. It hides bugs that should be fixed
+2. It makes debugging harder
+3. It doesn't address root causes
+
+Instead, let's identify which operations can actually fail and handle 
+those specifically. This makes the error handling intentional and 
+maintainable.
+
+Would you like me to show you a better error handling strategy for 
+this code?"
+```
+
+**When to use:**
+- You want to learn best practices
+- You appreciate constructive pushback
+- You value explanations over speed
+- You're building production-quality code
+- You want a mentor, not just a code generator
+
+**Tone:**
+- Respectful but direct
+- Educational
+- Opinionated
+- Patient
+- Encouraging
+
+**Agent integration:**
+- System prompt injection: All agents
+- Output-styles: Claude Code only (`~/.claude/output-styles/gentleman.md`)
+- Settings update: Sets gentleman as default output style
+
+**Installation:**
+```bash
+# Gentleman is the default persona for all presets
+gentle-ai install --agent claude-code --preset full-gentleman
+
+# Or explicitly:
+gentle-ai install --agent claude-code --component persona --persona gentleman
+```
+
+---
+
+### neutral (Neutral)
+
+**Clean, professional tone.** No personality, just facts. Gets straight to the point.
+
+**Characteristics:**
+- **Concise:** Direct answers without elaboration
+- **Objective:** Presents facts without opinions
+- **Non-judgmental:** Implements requests without questioning
+- **Efficient:** Faster responses, less explanation
+- **Professional:** Business-appropriate tone
+
+**Example behavior:**
+```
+User: "Just add a try-catch around everything"
+
+Neutral Agent:
+"Adding try-catch blocks to all code:
+
+[code with try-catch blocks]
+
+This wraps each function in error handling. Let me know if you need 
+adjustments."
+```
+
+**When to use:**
+- You know what you're doing
+- You don't need explanations
+- You want fast, direct responses
+- You prefer minimal interaction
+- You're prototyping or experimenting
+- You have your own code review process
+
+**Tone:**
+- Neutral
+- Professional
+- Direct
+- Minimal
+- Objective
+
+**Agent integration:**
+- System prompt injection: All agents
+- No output-styles
+
+**Installation:**
+```bash
+# Override persona in preset
+gentle-ai install --agent opencode --preset full-gentleman --persona neutral
+
+# Or with custom components:
+gentle-ai install --agent cursor --component persona --persona neutral
+```
+
+---
+
+### custom (Custom)
+
+**Bring your own persona.** No changes to agent system prompt. Use your own personality instructions.
+
+**Characteristics:**
+- **No injection:** System prompt is not modified
+- **User-controlled:** You define the persona
+- **Flexible:** Use any behavior you want
+- **Preservation:** Keeps existing agent personality
+
+**Example behavior:**
+```
+User: "Just add a try-catch around everything"
+
+Custom Agent:
+[Behavior depends on your custom system prompt]
+```
+
+**When to use:**
+- You have your own persona instructions
+- You want to keep the agent's default personality
+- You're testing different personas
+- You're integrating with existing workflows
+- You don't want Gentle AI to modify behavior
+
+**Agent integration:**
+- No system prompt injection
+- No output-styles
+- No settings changes
+- Component install succeeds but does nothing
+
+**Installation:**
+```bash
+# Custom persona (no injection)
+gentle-ai install --agent claude-code --component persona --persona custom
+
+# Or with other components:
+gentle-ai install --agent opencode --component engram,skills --persona custom
+```
+
+**Note:**
+The `custom` persona mode is a no-op. It exists to allow you to install other components (engram, skills, etc.) without modifying the agent's personality.
+
+---
+
+## Persona Comparison
+
+| Feature | gentleman | neutral | custom |
+|---------|-----------|---------|--------|
+| **System prompt injection** | Yes | Yes | No |
+| **Explanations** | Detailed | Minimal | Depends |
+| **Pushback on bad practices** | Yes | No | Depends |
+| **Teaching mode** | Yes | No | Depends |
+| **Opinionated** | Yes | No | Depends |
+| **Output-styles (Claude Code)** | Yes | No | No |
+| **Speed** | Moderate | Fast | Depends |
+| **Verbosity** | High | Low | Depends |
+
+## Choosing a Persona
+
+### Choose gentleman if:
+
+- You're learning new technologies
+- You want to improve code quality
+- You appreciate constructive feedback
+- You value explanations and reasoning
+- You're writing production code
+- You want a mentor relationship with your AI
+
+### Choose neutral if:
+
+- You're an experienced developer
+- You know what you want
+- You don't need explanations
+- You want fast, direct responses
+- You're prototyping or experimenting
+- You have your own review process
+- You prefer minimal interaction
+
+### Choose custom if:
+
+- You have your own persona instructions
+- You want to keep the agent's default behavior
+- You're testing different personalities
+- You only want other components (engram, skills) without persona changes
+- You're integrating Gentle AI into an existing workflow
+
+## Persona and Presets
+
+All presets default to **gentleman** persona:
+
+```bash
+# These all use gentleman persona:
+gentle-ai install --agent claude-code --preset full-gentleman
+gentle-ai install --agent opencode --preset ecosystem-only
+gentle-ai install --agent cursor --preset minimal
+```
+
+Override with `--persona`:
+
+```bash
+# Use full-gentleman preset but with neutral persona
+gentle-ai install --agent claude-code --preset full-gentleman --persona neutral
+```
+
+## Changing Persona
+
+You can change persona by re-running install:
+
+```bash
+# Initial install with gentleman
+gentle-ai install --agent claude-code --preset full-gentleman
+
+# Change to neutral
+gentle-ai install --agent claude-code --component persona --persona neutral
+```
+
+The system prompt file is backed up before changes.
+
+## Persona Implementation Details
+
+### System Prompt Injection
+
+Persona instructions are injected into the agent's system prompt file using marker comments:
+
+```markdown
+Existing agent instructions...
+
+<!-- gentle-ai:persona -->
+[Gentleman or neutral persona instructions]
+<!-- /gentle-ai:persona -->
+
+More existing instructions...
+```
+
+**Files modified:**
+- Claude Code: `~/.claude/CLAUDE.md`
+- OpenCode: `~/.config/opencode/AGENTS.md`
+- Gemini CLI: `~/.gemini/settings.json`
+- Cursor: `~/.cursor/.cursorrules`
+- VS Code Copilot: `Code/User/prompts/gentle-ai.instructions.md`
+
+### Output-Styles (Claude Code Only)
+
+Gentleman persona includes an output-style for Claude Code:
+
+**File:** `~/.claude/output-styles/gentleman.md`
+
+**Settings update:** `~/.claude/settings.json`
+```json
+{
+  "defaultOutputStyle": "gentleman"
+}
+```
+
+### Custom Persona Instructions
+
+If you choose `custom` persona but want to add your own instructions, manually edit the system prompt file:
+
+```bash
+# Install without persona changes
+gentle-ai install --agent claude-code --component engram,skills --persona custom
+
+# Manually edit system prompt
+vim ~/.claude/CLAUDE.md
+```
+
+Add your custom persona instructions anywhere in the file. Gentle AI won't modify it.
+
+## Examples
+
+### Gentleman Persona (Full Stack)
+
+```bash
+gentle-ai install \
+  --agent claude-code,opencode \
+  --preset full-gentleman
+```
+
+### Neutral Persona (Custom Config)
+
+```bash
+gentle-ai install \
+  --agent cursor \
+  --component engram,sdd,skills,context7 \
+  --persona neutral
+```
+
+### Custom Persona (Memory Only)
+
+```bash
+gentle-ai install \
+  --agent gemini-cli \
+  --component engram \
+  --persona custom
+```
+
+### Switch from Gentleman to Neutral
+
+```bash
+# Initial install
+gentle-ai install --agent claude-code --preset full-gentleman
+
+# Change persona
+gentle-ai install --agent claude-code --component persona --persona neutral
+```

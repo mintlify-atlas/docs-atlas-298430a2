@@ -1,0 +1,160 @@
+---
+title: Cursor
+description: Configure Cursor with the Gentleman ecosystem
+---
+
+## Overview
+
+Cursor is fully supported with all Gentleman AI components. It features **async sub-agents** (v2.5+) that can run in background and spawn nested delegation trees.
+
+## Configuration Path
+
+```
+~/.cursor/
+├── rules/
+│   └── gentle-ai.mdc      # System prompt (file replace)
+├── settings.json          # Agent settings
+├── skills/               # Skill files
+│   ├── sdd-init.md
+│   ├── sdd-explore.md
+│   └── ...
+└── mcp.json              # MCP server config
+```
+
+## Capabilities
+
+| Feature | Support | Details |
+|---------|---------|----------|
+| Skills | ✅ Yes | Full SDD orchestrator + foundation skills |
+| MCP | ✅ Yes | Single MCP config file strategy |
+| Sub-agents | ✅ Yes | Async sub-agents with nested delegation (v2.5+) |
+| Output Styles | ❌ No | Not supported |
+| Slash Commands | ❌ No | Not supported |
+
+## System Prompt Strategy
+
+Cursor uses a **File Replace** strategy with a special `.mdc` file in the `rules/` directory:
+
+```markdown
+// ~/.cursor/rules/gentle-ai.mdc
+# Gentle AI Configuration
+
+[Full persona and SDD orchestrator content]
+```
+
+<Note>
+Cursor loads all `.mdc` files from `~/.cursor/rules/`. The Gentle AI configuration is isolated in `gentle-ai.mdc` to avoid conflicts with other rules.
+</Note>
+
+## MCP Configuration
+
+Cursor uses a single `mcp.json` file for all MCP servers:
+
+```json
+// ~/.cursor/mcp.json
+{
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@context7/mcp-server"]
+    }
+  }
+}
+```
+
+## Async Sub-agents (v2.5+)
+
+Cursor v2.5+ supports **async sub-agents** that run in the background and can spawn nested delegation trees:
+
+### Background Execution
+
+Sub-agents can run asynchronously without blocking the main agent:
+
+```markdown
+1. Main agent delegates task to sub-agent
+2. Sub-agent runs in background
+3. Main agent continues with other work
+4. Sub-agent reports back when complete
+```
+
+### Nested Delegation Trees
+
+Sub-agents can delegate to other sub-agents, creating multi-level delegation:
+
+```
+Main Agent
+├── Sub-agent 1 (Frontend)
+│   ├── Sub-agent 1.1 (Component)
+│   └── Sub-agent 1.2 (Styles)
+└── Sub-agent 2 (Backend)
+    ├── Sub-agent 2.1 (API)
+    └── Sub-agent 2.2 (Database)
+```
+
+This enables complex SDD workflows with parallel execution across multiple levels.
+
+<Note>
+Async sub-agents and nested delegation require Cursor v2.5 or later. Check your Cursor version to ensure compatibility.
+</Note>
+
+## Skills Configuration
+
+Skills are written to `~/.cursor/skills/` as markdown files:
+
+```markdown
+// ~/.cursor/skills/sdd-init.md
+# SDD Init
+
+Bootstrap SDD context in a project.
+```
+
+## Installation
+
+### Manual Installation Required
+
+<Note>
+Cursor is a desktop application and cannot be installed via CLI. You must install it manually from the official website.
+</Note>
+
+1. Download and install Cursor from [cursor.sh](https://cursor.sh)
+2. Launch Cursor once to create the config directory
+3. Run Gentle AI to configure the ecosystem:
+
+```bash
+gentle-ai install --agent cursor --preset full-gentleman
+```
+
+### Configuration Only
+
+If Cursor is already installed:
+
+```bash
+gentle-ai install --agent cursor --preset full-gentleman
+```
+
+Gentle AI will detect the existing Cursor installation and configure it with the Gentleman ecosystem.
+
+## Verification
+
+After installation, verify your configuration:
+
+```bash
+# Check if config directory exists
+ls ~/.cursor
+
+# Verify system prompt
+cat ~/.cursor/rules/gentle-ai.mdc
+
+# Check skills
+ls ~/.cursor/skills
+
+# Verify MCP config
+cat ~/.cursor/mcp.json
+```
+
+## Platform-Specific Paths
+
+| Platform | Config Path |
+|----------|-------------|
+| macOS/Linux | `~/.cursor/` |
+| Windows | `%USERPROFILE%\.cursor\` |

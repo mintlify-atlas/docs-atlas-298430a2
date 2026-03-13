@@ -1,0 +1,92 @@
+---
+title: Components Overview
+description: The 8 components that make up the Gentle AI ecosystem
+---
+
+Gentle AI is built on 8 modular components that transform your AI coding agents into a powerful, opinionated development environment. Each component can be installed independently or as part of a preset.
+
+## All Components
+
+<CardGroup cols={2}>
+  <Card title="Engram" icon="brain" href="/components/engram">
+    Persistent cross-session memory for your AI agents
+  </Card>
+  
+  <Card title="SDD" icon="diagram-project" href="/components/sdd">
+    Spec-Driven Development workflow with 9-phase process
+  </Card>
+  
+  <Card title="Skills" icon="book" href="/components/skills">
+    Curated coding skill library for AI agents
+  </Card>
+  
+  <Card title="Context7" icon="globe" href="/components/context7">
+    Real-time framework and library documentation via MCP
+  </Card>
+  
+  <Card title="GGA" icon="shield" href="/components/gga">
+    Gentleman Guardian Angel - AI provider switcher for code review
+  </Card>
+  
+  <Card title="Persona" icon="user" href="/components/persona">
+    Gentleman, neutral, or custom behavior modes
+  </Card>
+  
+  <Card title="Permissions" icon="lock" href="/components/permissions">
+    Security-first defaults and guardrails
+  </Card>
+  
+  <Card title="Theme" icon="palette" href="/components/theme">
+    Gentleman Kanagawa theme overlay (future component)
+  </Card>
+</CardGroup>
+
+## Component Details
+
+| Component ID | Name | Description |
+|--------------|------|-------------|
+| `engram` | Engram | Persistent cross-session memory |
+| `sdd` | SDD | Spec-driven development workflow |
+| `skills` | Skills | Curated coding skill library |
+| `context7` | Context7 | Latest framework and library docs |
+| `persona` | Persona | Gentleman, neutral or custom behavior |
+| `permissions` | Permissions | Security-first defaults and guardrails |
+| `gga` | GGA | Gentleman Guardian Angel — AI provider switcher |
+| `theme` | Theme | Gentleman Kanagawa theme overlay (future) |
+
+## Installation
+
+Components are installed via the `gentle-ai` CLI:
+
+```bash
+# Install all components (Full Gentleman preset)
+gentle-ai install --agent claude-code --preset full-gentleman
+
+# Install specific components only
+gentle-ai install --agent opencode --component engram,sdd,skills,context7
+
+# Minimal setup (Engram + Persona + Permissions)
+gentle-ai install --agent cursor --preset minimal
+```
+
+## How Components Work
+
+Each component injects configuration and assets into your agent's config directory:
+
+- **MCP servers** are registered in `mcp.json`, `settings.json`, or separate JSON files
+- **System prompts** are injected via markdown sections or file replacement
+- **Skills** are written as `SKILL.md` files in the agent's skills directory
+- **Slash commands** are written as `.md` files (OpenCode only)
+- **Permissions** are merged into `settings.json` or config files
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Engram" icon="brain" href="/components/engram">
+    Learn about persistent memory
+  </Card>
+  
+  <Card title="SDD Workflow" icon="diagram-project" href="/components/sdd">
+    Understand the 9-phase development process
+  </Card>
+</CardGroup>

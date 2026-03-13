@@ -1,0 +1,143 @@
+---
+title: "install"
+description: "Install and configure the Gentle AI ecosystem"
+---
+
+## Overview
+
+The `gentle-ai install` command configures AI coding agents with the Gentleman stack: memory, workflow, skills, MCP servers, persona, and security guardrails.
+
+```bash
+gentle-ai install [flags]
+```
+
+## What It Does
+
+`gentle-ai install` is NOT an agent installer — it's an **ecosystem configurator**. It takes your existing AI agents and supercharges them with:
+
+- **Engram** — persistent cross-session memory
+- **SDD** — Spec-Driven Development workflow (9-phase orchestrator)
+- **Skills** — curated coding patterns (SDD workflow + foundation skills)
+- **Context7** — MCP server for real-time library documentation
+- **GGA** — Gentleman Guardian Angel AI provider switcher
+- **Persona** — teaching-oriented or neutral behavior mode
+- **Permissions** — security-first defaults and guardrails
+- **Theme** — Gentleman Kanagawa theme overlay
+
+## Workflow
+
+The install command follows a staged execution pipeline:
+
+### 1. Detection
+- Detects your OS, distribution, and package manager
+- Checks for required dependencies (git, curl, node, npm)
+- Validates platform support and provides install guidance for missing tools
+
+### 2. Planning
+- Resolves component dependencies based on your selection
+- Builds dependency graph and execution order
+- Creates backup targets for all files that will be modified
+
+### 3. Execution
+- Creates snapshot backups of all target configuration files
+- Installs missing agents (if auto-install supported)
+- Applies each component in dependency order:
+  - Installs required binaries (engram, gga)
+  - Injects configuration into agent config directories
+  - Writes skill files, system prompts, MCP configs, and settings
+- Supports automatic rollback on failure
+
+### 4. Verification
+- Verifies all expected files were created
+- Runs health checks (e.g., engram binary on PATH)
+- Generates post-install report with next steps
+
+## Modes
+
+### Interactive TUI
+
+Run without arguments to launch the interactive terminal UI:
+
+```bash
+gentle-ai
+```
+
+The TUI guides you through:
+1. Agent selection (multi-select)
+2. Preset selection (full-gentleman, ecosystem-only, minimal, custom)
+3. Component picker (if custom preset)
+4. Skill picker (if custom preset)
+5. Persona mode selection
+6. Dependency tree review
+7. Execution with live progress
+8. Completion report
+
+### CLI Mode
+
+Use flags for automation and scripting:
+
+```bash
+# Full ecosystem for multiple agents
+gentle-ai install \
+  --agent claude-code,opencode,gemini-cli \
+  --preset full-gentleman
+
+# Custom configuration
+gentle-ai install \
+  --agent claude-code \
+  --component engram,sdd,skills,context7 \
+  --skill go-testing,skill-creator \
+  --persona gentleman
+
+# Dry-run preview
+gentle-ai install --dry-run \
+  --agent claude-code,opencode \
+  --preset full-gentleman
+```
+
+## Supported Agents
+
+| Agent | ID | Config Path |
+|-------|-----|-------------|
+| Claude Code | `claude-code` | `~/.claude` |
+| OpenCode | `opencode` | `~/.config/opencode` |
+| Gemini CLI | `gemini-cli` | `~/.gemini` |
+| Cursor | `cursor` | `~/.cursor` |
+| VS Code Copilot | `vscode-copilot` | `~/.copilot` + `Code/User/` |
+
+All agents receive:
+- Full SDD orchestrator (agent-teams-lite) injected into system prompt
+- Skill files written to skills directory
+- MCP server configurations (engram, context7)
+- Persona instructions and security permissions
+- Native sub-agent delegation support
+
+## Backup and Rollback
+
+Every install creates timestamped backups before modifying files:
+
+```
+~/.gentle-ai/backups/20260313120000.000000000/
+  .claude/
+    CLAUDE.md
+    settings.json
+  .config/opencode/
+    AGENTS.md
+```
+
+If installation fails, the pipeline automatically rolls back changes using the backup snapshot.
+
+## Platform Support
+
+| Platform | Package Manager | Status |
+|----------|----------------|--------|
+| macOS (Intel + Apple Silicon) | Homebrew | Supported |
+| Linux (Ubuntu/Debian) | apt | Supported |
+| Linux (Arch/Manjaro) | pacman | Supported |
+| Windows 10/11 | winget | Supported |
+
+Derivatives detected via `/etc/os-release` (Linux Mint, Pop!_OS, EndeavourOS, etc.).
+
+## Examples
+
+See [CLI Examples](/cli/examples) for real-world usage patterns.

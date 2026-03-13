@@ -1,0 +1,90 @@
+---
+title: Skills Overview
+description: Curated coding skill library for AI agents - SDD workflow and foundation skills
+---
+
+Skills are curated coding patterns and workflows that supercharge your AI agent with project-specific knowledge. Gentle AI includes **11 skills** organized by category.
+
+## What Are Skills?
+
+Skills are markdown files that teach AI agents:
+- When to use specific patterns
+- How to follow project conventions
+- Step-by-step workflows for complex tasks
+- Decision trees for choosing approaches
+
+Skills are installed to your agent's configuration directory (e.g., `~/.claude/skills/`, `~/.config/opencode/skills/`).
+
+## Skill Categories
+
+<CardGroup cols={2}>
+  <Card title="SDD Workflow" icon="diagram-project" href="/skills/sdd-workflow">
+    9-phase Spec-Driven Development workflow for planning before coding
+  </Card>
+  <Card title="Foundation Skills" icon="code">
+    Go testing patterns and skill creation tools
+  </Card>
+</CardGroup>
+
+## All Skills
+
+### SDD (Spec-Driven Development)
+
+| Skill | ID | Description |
+|-------|-----|-------------|
+| SDD Init | `sdd-init` | Bootstrap SDD context in a project |
+| SDD Explore | `sdd-explore` | Investigate codebase before committing to a change |
+| SDD Propose | `sdd-propose` | Create change proposal with intent, scope, approach |
+| SDD Spec | `sdd-spec` | Write specifications with requirements and scenarios |
+| SDD Design | `sdd-design` | Technical design with architecture decisions |
+| SDD Tasks | `sdd-tasks` | Break down a change into implementation tasks |
+| SDD Apply | `sdd-apply` | Implement tasks following specs and design |
+| SDD Verify | `sdd-verify` | Validate implementation matches specs |
+| SDD Archive | `sdd-archive` | Sync delta specs to main specs and archive |
+
+### Foundation
+
+| Skill | ID | Description |
+|-------|-----|-------------|
+| Go Testing | `go-testing` | Go testing patterns including Bubbletea TUI testing |
+| Skill Creator | `skill-creator` | Create new AI agent skills following the Agent Skills spec |
+
+## How Skills Work
+
+Skills are detected by your AI agent when:
+1. The agent scans its skills directory on startup
+2. The skill's trigger keywords match the current task
+3. The agent loads the skill content into context
+
+Example trigger from `go-testing` skill:
+```yaml
+trigger: When writing Go tests, using teatest, or adding test coverage.
+```
+
+## Presets and Skills
+
+Different presets install different skill sets:
+
+| Preset | Skills Installed |
+|--------|------------------|
+| Full Gentleman | All 11 skills |
+| Ecosystem Only | All 11 skills (P0 priority) |
+| Minimal | None |
+| Custom | You choose |
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="SDD Workflow" icon="diagram-project" href="/skills/sdd-workflow">
+    Learn the complete 9-phase SDD workflow
+  </Card>
+  <Card title="Go Testing" icon="flask" href="/skills/go-testing">
+    Go and Bubbletea testing patterns
+  </Card>
+  <Card title="Create Skills" icon="plus" href="/skills/skill-creator">
+    Build your own custom skills
+  </Card>
+  <Card title="Components" icon="cube" href="/components/overview">
+    Explore other Gentle AI components
+  </Card>
+</CardGroup>

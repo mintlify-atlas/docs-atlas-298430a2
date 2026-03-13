@@ -1,0 +1,199 @@
+---
+title: VS Code Copilot
+description: Configure VS Code Copilot with the Gentleman ecosystem
+---
+
+## Overview
+
+VS Code Copilot is fully supported with all Gentleman AI components. It uses the **runSubagent** tool with support for parallel execution and custom agent definitions.
+
+## Configuration Paths
+
+VS Code Copilot uses **multiple config locations**:
+
+```
+# Skills (global)
+~/.copilot/
+└── skills/
+    ├── sdd-init.md
+    ├── sdd-explore.md
+    └── ...
+
+# System prompt, MCP, and settings (VS Code User directory)
+~/Library/Application Support/Code/User/  # macOS
+~/.config/Code/User/                      # Linux
+%APPDATA%\Code\User\                      # Windows
+├── prompts/
+│   └── gentle-ai.instructions.md       # System prompt
+├── mcp.json                            # MCP server config
+└── settings.json                       # VS Code settings
+```
+
+## Capabilities
+
+| Feature | Support | Details |
+|---------|---------|----------|
+| Skills | ✅ Yes | Full SDD orchestrator + foundation skills |
+| MCP | ✅ Yes | Single MCP config file in VS Code User directory |
+| Sub-agents | ✅ Yes | `runSubagent` tool with parallel execution |
+| Output Styles | ❌ No | Not supported |
+| Slash Commands | ❌ No | Not supported |
+
+## System Prompt Strategy
+
+VS Code Copilot uses an **Instructions File** strategy. The system prompt is stored as a `.instructions.md` file in the VS Code User prompts directory:
+
+```markdown
+// ~/Library/Application Support/Code/User/prompts/gentle-ai.instructions.md
+# Gentle AI Configuration
+
+[Full persona and SDD orchestrator content]
+```
+
+<Note>
+VS Code Copilot automatically loads all `.instructions.md` files from the prompts directory. The Gentle AI configuration is isolated in `gentle-ai.instructions.md`.
+</Note>
+
+## MCP Configuration
+
+MCP servers are configured in a single `mcp.json` file in the VS Code User directory:
+
+```json
+// ~/Library/Application Support/Code/User/mcp.json (macOS)
+{
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@context7/mcp-server"]
+    }
+  }
+}
+```
+
+## Sub-agents with runSubagent
+
+VS Code Copilot supports sub-agents via the **runSubagent** tool:
+
+### Parallel Execution
+
+Multiple sub-agents can run in parallel:
+
+```typescript
+// Run multiple sub-agents simultaneously
+await Promise.all([
+  runSubagent('frontend-agent', frontendTask),
+  runSubagent('backend-agent', backendTask),
+  runSubagent('testing-agent', testingTask)
+]);
+```
+
+### Custom Agent Definitions
+
+Define custom sub-agents for specialized tasks:
+
+```markdown
+// Custom agent definition
+Agent: code-reviewer
+Capabilities:
+  - Static analysis
+  - Security scanning
+  - Performance review
+```
+
+### Integration with SDD Workflow
+
+The `runSubagent` tool integrates seamlessly with the SDD orchestrator:
+
+1. **Explore phase**: Parallel sub-agents investigate different parts of codebase
+2. **Design phase**: Sub-agents work on different architectural components
+3. **Apply phase**: Sub-agents implement tasks in parallel
+4. **Verify phase**: Sub-agents run different test suites simultaneously
+
+## Skills Configuration
+
+Skills are written to `~/.copilot/skills/` (global) as markdown files:
+
+```markdown
+// ~/.copilot/skills/sdd-init.md
+# SDD Init
+
+Bootstrap SDD context in a project.
+```
+
+<Note>
+VS Code Copilot also loads skills from `.github/skills/` (workspace), `~/.claude/skills/`, and `.claude/skills/`. The global `~/.copilot/skills/` directory ensures skills are available across all projects.
+</Note>
+
+## Installation
+
+### Manual Installation Required
+
+<Note>
+VS Code is a desktop application and cannot be installed via CLI. You must install it manually from the official website.
+</Note>
+
+1. Download and install VS Code from [code.visualstudio.com](https://code.visualstudio.com)
+2. Install the GitHub Copilot extension
+3. Launch VS Code once to create the config directory
+4. Run Gentle AI to configure the ecosystem:
+
+```bash
+gentle-ai install --agent vscode-copilot --preset full-gentleman
+```
+
+### Configuration Only
+
+If VS Code and Copilot are already installed:
+
+```bash
+gentle-ai install --agent vscode-copilot --preset full-gentleman
+```
+
+Gentle AI will detect the existing VS Code installation and configure it with the Gentleman ecosystem.
+
+## Verification
+
+After installation, verify your configuration:
+
+### Check Skills
+
+```bash
+# macOS/Linux
+ls ~/.copilot/skills
+
+# Windows
+dir %USERPROFILE%\.copilot\skills
+```
+
+### Check VS Code Config
+
+```bash
+# macOS
+ls ~/Library/Application\ Support/Code/User/prompts
+cat ~/Library/Application\ Support/Code/User/mcp.json
+
+# Linux
+ls ~/.config/Code/User/prompts
+cat ~/.config/Code/User/mcp.json
+
+# Windows
+dir %APPDATA%\Code\User\prompts
+type %APPDATA%\Code\User\mcp.json
+```
+
+## Platform-Specific Paths
+
+| Platform | Skills Path | VS Code User Path |
+|----------|-------------|-------------------|
+| macOS | `~/.copilot/skills/` | `~/Library/Application Support/Code/User/` |
+| Linux | `~/.copilot/skills/` | `~/.config/Code/User/` |
+| Windows | `%USERPROFILE%\.copilot\skills\` | `%APPDATA%\Code\User\` |
+
+## Alternative Config Locations
+
+VS Code Copilot also loads skills from:
+- `.github/skills/` (workspace-specific)
+- `~/.claude/skills/` (global, shared with Claude Code)
+- `.claude/skills/` (workspace-specific)
+
+Gentle AI installs to `~/.copilot/skills/` for global availability across all projects.

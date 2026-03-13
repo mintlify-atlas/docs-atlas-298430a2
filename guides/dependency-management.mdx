@@ -1,0 +1,366 @@
+---
+title: Dependency Management
+description: How gentle-ai detects and installs system prerequisites
+---
+
+## Overview
+
+`gentle-ai` validates system dependencies before installation and provides platform-specific guidance for missing tools. It can auto-install most dependencies using your system's package manager.
+
+## How Detection Works
+
+### Detection Process
+
+1. **System Profile Detection**
+   - Detects OS (macOS, Linux, Windows)
+   - Identifies Linux distribution from `/etc/os-release` (Ubuntu, Arch, Debian, Manjaro, etc.)
+   - Determines package manager (brew, apt, pacman, winget)
+   - Validates platform support status
+
+2. **Binary Detection**
+   - Uses `exec.LookPath()` to check if binaries are on PATH
+   - Runs version commands concurrently for speed
+   - Extracts version numbers using regex patterns
+
+3. **Version Validation**
+   - Compares detected versions against minimum requirements
+   - Uses semantic versioning (major.minor.patch)
+   - Marks tools as "not installed" if version is too old
+
+### Detection Implementation
+
+The detection runs concurrently for all dependencies:
+
+```go
+// From internal/system/deps.go:90-110
+func DetectDependencies(ctx context.Context, profile PlatformProfile) DependencyReport {
+    deps := defineDependencies(profile)
+    var wg sync.WaitGroup
+    results := make([]Dependency, len(deps))
+
+    for i, dep := range deps {
+        wg.Add(1)
+        go func(idx int, d Dependency) {
+            defer wg.Done()
+            results[idx] = detectSingleDep(ctx, d)
+        }(i, dep)
+    }
+
+    wg.Wait()
+    return buildReport(results)
+}
+```
+
+Each dependency is checked independently, so detection completes as fast as the slowest probe (typically under 100ms total).
+
+## Required Dependencies
+
+### Core Tools (Always Required)
+
+| Tool | Min Version | Purpose |
+|------|-------------|----------|
+| git | Any | Clone repos, install from source |
+| curl | Any | Download MCP servers, install scripts |
+| node | 18.0.0+ | Run MCP servers (Engram, Context7) |
+| npm | Any | Install MCP servers globally |
+
+### Optional Dependencies
+
+| Tool | Purpose | Platform |
+|------|---------|----------|
+| brew | Package management | macOS only |
+| go | Install Engram on non-brew platforms | Linux, Windows (if brew unavailable) |
+
+## Auto-Installation
+
+When a required dependency is missing, `gentle-ai` attempts auto-installation using your platform's package manager.
+
+### Installation Commands by Platform
+
+<CodeGroup>
+
+```bash macOS (Homebrew)
+# git
+brew install git
+
+# curl
+brew install curl
+
+# node
+brew install node
+
+# go (optional)
+brew install go
+```
+
+```bash Linux (apt)
+# git
+sudo apt-get install -y git
+
+# curl
+sudo apt-get install -y curl
+
+# node (via NodeSource)
+curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+# go (optional)
+sudo apt-get install -y golang
+```
+
+```bash Linux (pacman)
+# git
+sudo pacman -S --noconfirm git
+
+# curl
+sudo pacman -S --noconfirm curl
+
+# node
+sudo pacman -S --noconfirm nodejs npm
+
+# go (optional)
+sudo pacman -S --noconfirm go
+```
+
+```powershell Windows (winget)
+# git
+winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements
+
+# curl (pre-installed on Windows 10+)
+# No installation needed
+
+# node
+winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements
+
+# go (optional)
+winget install --id GoLang.Go -e --accept-source-agreements --accept-package-agreements
+```
+
+</CodeGroup>
+
+### Auto-Installation Behavior
+
+- **TUI mode:** Dependencies are auto-installed during the "prepare:check-dependencies" step
+- **CLI mode:** Missing required dependencies cause the pipeline to fail with install hints
+- **Dry-run:** Shows which dependencies are missing without attempting installation
+
+## Dependency Tree
+
+### Component Dependencies
+
+Components have dependency relationships that are automatically resolved:
+
+```mermaid
+graph TD
+    Skills[Skills Component] --> SDD[SDD Component]
+    SDD --> Engram[Engram Component]
+    Engram --> Node[node + npm]
+    GGA[GGA Component] --> None1[ ]
+    Context7[Context7 Component] --> Node
+    Persona[Persona Component] --> None2[ ]
+    Permissions[Permissions Component] --> None3[ ]
+    Theme[Theme Component] --> None4[ ]
+    
+    style Skills fill:#a6e3a1
+    style SDD fill:#89b4fa
+    style Engram fill:#f9e2af
+    style GGA fill:#cba6f7
+    style Context7 fill:#89dceb
+    style Persona fill:#fab387
+    style Permissions fill:#f38ba8
+    style Theme fill:#eba0ac
+```
+
+**Dependency resolution rules:**
+- `skills` requires `sdd`
+- `sdd` requires `engram`
+- `engram` requires `node` + `npm`
+- `context7` requires `node` + `npm`
+- All other components have no dependencies
+
+### Engram Installation Dependencies
+
+Engram installation varies by platform:
+
+- **macOS (brew):** `brew install engram` (no Go required)
+- **Linux (no brew):** `go install github.com/contextco/engram@latest` (requires Go)
+- **Windows:** `go install github.com/contextco/engram@latest` (requires Go)
+
+If Go is missing on non-brew platforms, `gentle-ai` auto-installs it before installing Engram.
+
+## Version Checks
+
+Minimum version enforcement:
+
+### Node.js 18.0.0+
+
+MCP servers require Node.js 18 for ESM support and modern JavaScript features.
+
+```bash
+# ✅ Valid versions
+node --version
+v18.2.0
+v20.11.0
+v21.6.0
+
+# ❌ Too old
+v16.20.0
+v14.21.3
+```
+
+If your Node.js version is too old, `gentle-ai` treats it as "not installed" and attempts to upgrade it.
+
+### Other Tools
+
+No minimum version requirements for:
+- git (any version works)
+- curl (any version works)
+- npm (any version works, installed with node)
+- go (any version works, used for `go install`)
+
+## Platform-Specific Behavior
+
+### macOS
+
+- Package manager: Homebrew
+- Brew is optional but recommended
+- If brew is missing, falls back to manual install hints
+- Engram installs via `brew install engram`
+
+### Linux (Ubuntu/Debian)
+
+- Package manager: apt
+- Uses NodeSource for Node.js LTS
+- Engram installs via `go install` (Go required)
+- Supports derivatives (Linux Mint, Pop!_OS) via `ID_LIKE` detection
+
+### Linux (Arch)
+
+- Package manager: pacman
+- Node.js + npm installed together
+- Engram installs via `go install` (Go required)
+- Supports derivatives (Manjaro, EndeavourOS) via `ID_LIKE` detection
+
+### Windows
+
+- Package manager: winget (pre-installed on Windows 10/11)
+- curl is pre-installed, no installation needed
+- npm global installs don't require admin rights
+- Go binary may require PATH refresh after installation
+
+## Install Hints
+
+When auto-installation isn't available (unsupported platform, missing package manager), `gentle-ai` provides install hints:
+
+```bash
+$ gentle-ai install --agent claude-code --preset minimal
+
+WARNING: missing dependencies: node
+
+Missing 1 required dependency(ies): node
+
+Install hints:
+  node: curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash - && sudo apt-get install -y nodejs
+
+Error: execute install pipeline: install dependencies
+```
+
+## Dependency Report Format
+
+The dependency report shows:
+
+```
+Dependencies:
+  git: ✓ 2.43.0
+  curl: ✓ 8.4.0
+  node: ✓ 18.2.0
+  npm: ✓ 9.8.1
+  brew: ✓ 4.2.0 (optional)
+  go: ✗ NOT FOUND (optional)
+
+Missing optional: go
+```
+
+**Status markers:**
+- `✓` (checkmark) — Installed and version meets requirements
+- `✗` (cross) — Not found or version too old
+- `(required)` — Must be installed before proceeding
+- `(optional)` — Nice to have, but not blocking
+
+## Troubleshooting
+
+### Node.js version too old
+
+**Symptom:** `node: ✗ 16.20.0 (required)`
+
+**Solution:**
+```bash
+# macOS
+brew upgrade node
+
+# Linux (Ubuntu/Debian)
+curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+# Linux (Arch)
+sudo pacman -Syu nodejs npm
+
+# Windows
+winget upgrade --id OpenJS.NodeJS.LTS
+```
+
+### Go not found (Linux/Windows, Engram install)
+
+**Symptom:** `Error: go is required to install engram but cannot be auto-installed`
+
+**Solution:**
+```bash
+# Linux (Ubuntu/Debian)
+sudo apt-get install -y golang
+
+# Linux (Arch)
+sudo pacman -S go
+
+# Windows
+winget install GoLang.Go
+
+# Then retry installation
+gentle-ai install --agent claude-code --preset full-gentleman
+```
+
+### Engram not on PATH after install
+
+**Symptom:** `engram binary on PATH (restart shell if missing)`
+
+**Solution:**
+```bash
+# Add Go bin directory to PATH
+# For Zsh
+echo 'export PATH="$HOME/go/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+
+# For Bash
+echo 'export PATH="$HOME/go/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+
+# For Fish
+set -Ux fish_user_paths $HOME/go/bin $fish_user_paths
+```
+
+### Package manager not found
+
+**Symptom:** Platform detection shows `package-manager=unknown` or `status=unsupported`
+
+**Solution:** Install dependencies manually using official install methods:
+- git: https://git-scm.com/
+- curl: https://curl.se/
+- node: https://nodejs.org/
+- go: https://go.dev/dl/
+
+Then retry `gentle-ai install`.
+
+## Next Steps
+
+- Learn about [CLI mode](/guides/cli-mode) for non-interactive installation
+- Configure [multiple agents](/guides/multiple-agents) at once
+- Use [custom configuration](/guides/custom-configuration) to pick individual components

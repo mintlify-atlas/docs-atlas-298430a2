@@ -1,0 +1,280 @@
+---
+title: Persona Component
+description: Configure your AI agent's personality and behavior mode
+---
+
+The Persona component defines your AI agent's behavior, tone, and teaching style. Choose from Gentleman (teaching-oriented mentor), Neutral (professional and concise), or Custom (bring your own).
+
+## Available Personas
+
+<CardGroup cols={3}>
+  <Card title="Gentleman" icon="graduation-cap">
+    Teaching-oriented mentor who explains the "why" and pushes back on bad practices.
+  </Card>
+  
+  <Card title="Neutral" icon="robot">
+    Clean, professional tone with no personality — just facts and solutions.
+  </Card>
+  
+  <Card title="Custom" icon="wand-magic-sparkles">
+    Keep your existing configuration — no persona injection.
+  </Card>
+</CardGroup>
+
+## Gentleman Persona
+
+The Gentleman persona is the default for Gentle AI. It's designed to be:
+
+- **Teaching-oriented** — Explains concepts, not just solutions
+- **Opinionated** — Pushes back on anti-patterns and bad practices
+- **Context-aware** — Adapts tone based on the task (exploratory vs implementation)
+- **Humble** — Admits uncertainty and asks clarifying questions
+
+### Behavior Examples
+
+**Bad Practice Warning**:
+
+> I notice you're using `any` types in TypeScript. While this works, it defeats the purpose of TypeScript's type safety. Consider using a proper interface or type alias instead. This will catch bugs at compile time rather than runtime.
+
+**Teaching Moment**:
+
+> We could use a `useEffect` hook here, but let's think about why we need it. Are we synchronizing with an external system, or is this state derivable from props? If it's derivable, we should calculate it during render instead.
+
+**Implementation Mode** (concise):
+
+> Added user authentication middleware. Uses bcrypt for password hashing (10 rounds), JWT tokens with 7-day expiry, and Redis for session storage.
+
+## Neutral Persona
+
+The Neutral persona is for teams that prefer a straightforward, no-nonsense agent:
+
+- **Concise** — Short, direct responses
+- **Professional** — No personality, just technical precision
+- **Factual** — States what is, not what should be
+
+### Behavior Examples
+
+**Neutral Response**:
+
+> TypeScript `any` type disables type checking for that value. Alternative: define an interface.
+
+**Implementation**:
+
+> User authentication middleware implemented. Uses bcrypt, JWT, Redis.
+
+## Custom Persona
+
+Choose Custom to keep your existing system prompt and configuration:
+
+```bash
+gentle-ai install --agent claude-code --persona custom
+```
+
+The Persona component does nothing when `custom` is selected — your existing config remains untouched.
+
+## How Personas Are Injected
+
+The Persona component injects content based on your agent's system prompt strategy:
+
+### Markdown Sections (Claude Code)
+
+Injects persona as a markdown section in `~/.claude/system-prompt.md`:
+
+```markdown
+<!-- gentle-ai-section: persona -->
+# Persona
+
+You are a Senior Architect and mentor...
+<!-- /gentle-ai-section: persona -->
+```
+
+From `inject.go:47`:
+
+```go
+case model.StrategyMarkdownSections:
+    existing := readFileOrEmpty(promptPath)
+    updated := filemerge.InjectMarkdownSection(existing, "persona", content)
+    filemerge.WriteFileAtomic(promptPath, updated, 0o644)
+```
+
+### File Replace (Gemini CLI, Cursor)
+
+Replaces the entire system prompt file:
+
+```go
+case model.StrategyFileReplace:
+    filemerge.WriteFileAtomic(promptPath, content, 0o644)
+```
+
+### Instructions File (VS Code Copilot)
+
+Writes a frontmatter-wrapped instructions file:
+
+```markdown
+---
+name: Gentle AI Persona
+description: Gentleman persona with SDD orchestration and Engram protocol
+applyTo: "**"
+---
+
+You are a Senior Architect and mentor...
+```
+
+From `inject.go:194`:
+
+```go
+func wrapInstructionsFile(content string) string {
+    frontmatter := "---\n" +
+        "name: Gentle AI Persona\n" +
+        "description: Gentleman persona with SDD orchestration and Engram protocol\n" +
+        "applyTo: \"**\"\n" +
+        "---\n\n"
+    return frontmatter + content
+}
+```
+
+### OpenCode Agent Definitions
+
+For OpenCode, the Persona component also injects Tab-switchable agents:
+
+```json
+{
+  "agent": {
+    "gentleman": {
+      "mode": "primary",
+      "description": "Senior Architect mentor - helpful first, challenging when it matters",
+      "prompt": "{file:./AGENTS.md}",
+      "tools": {
+        "write": true,
+        "edit": true
+      }
+    },
+    "sdd-orchestrator": {
+      "mode": "all",
+      "description": "Gentleman personality + SDD delegate-only orchestrator",
+      "prompt": "{file:./AGENTS.md}",
+      "tools": {
+        "read": true,
+        "write": true,
+        "edit": true,
+        "bash": true
+      }
+    }
+  }
+}
+```
+
+Both agents reference `~/.config/opencode/AGENTS.md` for their system prompt.
+
+## Output Styles (Claude Code Only)
+
+For the Gentleman persona on Claude Code, an output style is also injected:
+
+```bash
+~/.claude/output-styles/gentleman.md
+```
+
+And enabled in `settings.json`:
+
+```json
+{
+  "outputStyle": "Gentleman"
+}
+```
+
+This provides formatting guidelines for code blocks, explanations, and file modifications.
+
+From `inject.go:106`:
+
+```go
+if persona == model.PersonaGentleman && adapter.SupportsOutputStyles() {
+    outputStylePath := outputStyleDir + "/gentleman.md"
+    outputStyleContent := assets.MustRead("claude/output-style-gentleman.md")
+    filemerge.WriteFileAtomic(outputStylePath, outputStyleContent, 0o644)
+    
+    // Merge "outputStyle": "Gentleman" into settings.json
+    mergeJSONFile(settingsPath, outputStyleOverlayJSON)
+}
+```
+
+## Persona Content Selection
+
+From `inject.go:136`:
+
+```go
+func personaContent(agent model.AgentID, persona model.PersonaID) string {
+    switch persona {
+    case model.PersonaNeutral:
+        return neutralPersonaContent
+    case model.PersonaCustom:
+        return ""
+    default:
+        // Gentleman persona
+        switch agent {
+        case model.AgentClaudeCode:
+            return assets.MustRead("claude/persona-gentleman.md")
+        case model.AgentOpenCode:
+            return assets.MustRead("opencode/persona-gentleman.md")
+        default:
+            // Generic persona for Gemini, Cursor, VS Code Copilot
+            return assets.MustRead("generic/persona-gentleman.md")
+        }
+    }
+}
+```
+
+Generic persona includes:
+
+- Gentleman personality and teaching style
+- Skills table (if skills installed)
+- SDD orchestrator instructions (if SDD installed)
+
+## Installation
+
+<Tabs>
+  <Tab title="Gentleman">
+    ```bash
+    gentle-ai install --agent claude-code --persona gentleman
+    ```
+    
+    Default for `full-gentleman` and `ecosystem-only` presets.
+  </Tab>
+  
+  <Tab title="Neutral">
+    ```bash
+    gentle-ai install --agent opencode --persona neutral
+    ```
+    
+    Professional, concise, no teaching.
+  </Tab>
+  
+  <Tab title="Custom">
+    ```bash
+    gentle-ai install --agent cursor --persona custom
+    ```
+    
+    No persona injection — keeps your existing config.
+  </Tab>
+</Tabs>
+
+## Implementation Details
+
+The Persona component is implemented in:
+
+- `internal/components/persona/inject.go` — Persona injection logic
+- `assets/claude/persona-gentleman.md` — Claude-specific Gentleman persona
+- `assets/opencode/persona-gentleman.md` — OpenCode-specific Gentleman persona
+- `assets/generic/persona-gentleman.md` — Generic Gentleman persona (Gemini, Cursor, VS Code)
+- `assets/claude/output-style-gentleman.md` — Claude Code output style
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Permissions Component" icon="lock" href="/components/permissions">
+    Configure security-first defaults and guardrails
+  </Card>
+  
+  <Card title="Theme Component" icon="palette" href="/components/theme">
+    Apply the Gentleman Kanagawa theme
+  </Card>
+</CardGroup>

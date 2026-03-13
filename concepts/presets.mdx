@@ -1,0 +1,290 @@
+---
+title: Presets
+description: Preset configurations from minimal memory to full Gentleman ecosystem
+---
+
+## Overview
+
+Gentle AI offers 4 preset configurations that bundle components, skills, and persona settings. Presets provide a quick way to install the ecosystem without manually selecting every option.
+
+<CardGroup cols={2}>
+  <Card title="Full Gentleman" icon="star">
+    Everything: memory, SDD, skills, docs, persona & security
+  </Card>
+  
+  <Card title="Ecosystem Only" icon="toolbox">
+    Core tools only: memory, SDD, skills & docs (no persona/security)
+  </Card>
+  
+  <Card title="Minimal" icon="minimize">
+    Just Engram persistent memory
+  </Card>
+  
+  <Card title="Custom" icon="sliders">
+    You pick components, skills, and persona individually
+  </Card>
+</CardGroup>
+
+## Full Gentleman Preset
+
+The complete Gentleman AI experience — your AI agent becomes a teaching-oriented senior architect mentor.
+
+### What's Included
+
+**All 8 Components:**
+- **Engram** — Persistent cross-session memory
+- **SDD** — Spec-Driven Development workflow (9-phase process)
+- **Skills** — 11 curated skills (9 SDD + 2 foundation)
+- **Context7** — Real-time library documentation via MCP
+- **GGA** — Guardian Angel AI code review on every commit
+- **Persona** — Gentleman mode (teaching-oriented, Rioplatense Spanish for Spanish input)
+- **Permissions** — Security-first defaults (block .env, confirm destructive ops)
+- **Theme** — Gentleman Kanagawa theme overlay
+
+**Skills Breakdown:**
+- **SDD Skills (9)**: sdd-init, sdd-explore, sdd-propose, sdd-spec, sdd-design, sdd-tasks, sdd-apply, sdd-verify, sdd-archive
+- **Foundation Skills (2)**: go-testing, skill-creator
+
+### Use Cases
+
+<Check>Perfect for developers who want the full teaching-oriented AI experience with memory, workflow, and quality gates.</Check>
+
+```bash
+# Install Full Gentleman for Claude Code + OpenCode
+gentle-ai install \
+  --agent claude-code,opencode \
+  --preset full-gentleman
+```
+
+### What You Get
+
+<Tabs>
+  <Tab title="Agent Behavior">
+    Your AI agent operates as **The Gentleman** — a senior architect mentor who:
+    
+    - **Teaches before solving** — Explains concepts, not just code
+    - **Challenges assumptions** — Pushes back on bad practices
+    - **Plans before coding** — Uses SDD workflow to spec first, implement second
+    - **Remembers context** — Engram ensures continuity across sessions
+    - **Speaks naturally** — Rioplatense Spanish for Spanish input, direct English otherwise
+    - **Uses Tony Stark/Jarvis analogies** — Makes complex concepts relatable
+  </Tab>
+  
+  <Tab title="Quality Gates">
+    Built-in quality protection:
+    
+    - **Pre-commit review** — GGA validates every commit against team standards in AGENTS.md
+    - **Security defaults** — Can't access .env files, requires confirmation for destructive git ops
+    - **Smart caching** — Only passed files are cached; metadata + content SHA256 validation
+    - **Multi-provider** — GGA works with any AI provider (Claude, Gemini, Ollama, GitHub Models)
+  </Tab>
+  
+  <Tab title="Workflow">
+    SDD ensures structured development:
+    
+    1. **Explore** — Investigate codebase and requirements
+    2. **Propose** — Create change proposal with intent and scope
+    3. **Spec** — Write specifications with requirements and scenarios
+    4. **Design** — Technical design with architecture decisions
+    5. **Tasks** — Break down into implementation tasks
+    6. **Apply** — Implement following specs
+    7. **Verify** — Validate implementation matches specs
+    8. **Archive** — Sync delta specs to main specs and archive
+  </Tab>
+  
+  <Tab title="Memory">
+    Engram provides cross-session persistence:
+    
+    - **Session tracking** — Every coding session is logged
+    - **Decision history** — Architecture decisions are remembered
+    - **Bug context** — Past bugs and fixes are searchable
+    - **FTS5 search** — Fast full-text search across all memories
+    - **Cross-agent sync** — Memories shared between Claude Code, OpenCode, Gemini CLI, etc.
+  </Tab>
+</Tabs>
+
+## Ecosystem Only Preset
+
+All the tools without the personality — for developers who want the ecosystem benefits but prefer a neutral agent tone.
+
+### What's Included
+
+**5 Core Components:**
+- **Engram** — Persistent cross-session memory
+- **SDD** — Spec-Driven Development workflow
+- **Skills** — 11 curated skills (9 SDD + 2 foundation)
+- **Context7** — Real-time library documentation
+- **GGA** — Guardian Angel code review
+
+**What's Excluded:**
+- ~~Persona~~ — No Gentleman teaching mode (agent uses default behavior)
+- ~~Permissions~~ — No security defaults
+- ~~Theme~~ — No visual overlay
+
+### Use Cases
+
+<Check>Perfect for teams that want structured workflow and memory but don't want personality injection or security defaults.</Check>
+
+```bash
+# Install Ecosystem Only for Cursor
+gentle-ai install \
+  --agent cursor \
+  --preset ecosystem-only
+```
+
+### Comparison
+
+| Feature | Full Gentleman | Ecosystem Only |
+|---------|----------------|----------------|
+| **Engram Memory** | ✓ | ✓ |
+| **SDD Workflow** | ✓ | ✓ |
+| **Skills (9 SDD + 2 foundation)** | ✓ | ✓ |
+| **Context7 MCP** | ✓ | ✓ |
+| **GGA Code Review** | ✓ | ✓ |
+| **Gentleman Persona** | ✓ | ✗ |
+| **Security Permissions** | ✓ | ✗ |
+| **Theme Overlay** | ✓ | ✗ |
+
+## Minimal Preset
+
+Just the essentials — Engram persistent memory and nothing else.
+
+### What's Included
+
+**1 Component:**
+- **Engram** — Persistent cross-session memory
+
+**9 Skills:**
+- All SDD orchestrator skills (sdd-init through sdd-archive)
+- No foundation skills
+
+### Use Cases
+
+<Check>Perfect for developers who only want cross-session memory or are testing Gentle AI for the first time.</Check>
+
+```bash
+# Install Minimal for Gemini CLI
+gentle-ai install \
+  --agent gemini-cli \
+  --preset minimal
+```
+
+### What You Get
+
+The minimal preset gives you:
+
+- **Memory persistence** — Engram server running on `localhost:7437`
+- **Session tracking** — `mem_session_start`, `mem_session_summary`
+- **Memory search** — `mem_search(query)` for past decisions and context
+- **Memory save** — `mem_save(content, type)` for observations and decisions
+- **SDD skills only** — The 9-phase workflow without additional foundation skills
+
+No persona injection, no MCP servers beyond Engram, no GGA code review.
+
+## Custom Preset
+
+Complete control — pick exactly which components, skills, and persona you want.
+
+### How It Works
+
+With the custom preset, you manually select:
+
+1. **Components** — Choose from Engram, SDD, Skills, Context7, GGA, Persona, Permissions, Theme
+2. **Skills** — Pick individual skills or skill categories
+3. **Persona** — Gentleman, Neutral, or Custom
+
+### Use Cases
+
+<Check>Perfect for power users who want specific combinations or developers with unique workflow requirements.</Check>
+
+```bash
+# Custom: Engram + GGA + specific skills only
+gentle-ai install \
+  --agent claude-code \
+  --preset custom \
+  --component engram,gga \
+  --skill sdd-init,sdd-apply,go-testing \
+  --persona neutral
+```
+
+### Interactive Mode
+
+In TUI mode, custom preset presents:
+
+```
+┌─────────────────────────────────────┐
+│  Select Components                  │
+│                                     │
+│  ☑ Engram (memory)                  │
+│  ☑ SDD (workflow)                   │
+│  ☑ GGA (code review)                │
+│  ☐ Skills                           │
+│  ☐ Context7 (MCP)                   │
+│  ☐ Persona                          │
+│  ☐ Permissions                      │
+│  ☐ Theme                            │
+│                                     │
+│  [Space] Toggle  [Enter] Next       │
+└─────────────────────────────────────┘
+```
+
+## Preset Selection Guide
+
+Choose the right preset for your needs:
+
+<Steps>
+  <Step title="Evaluate your needs">
+    - **Want teaching + workflow?** → Full Gentleman
+    - **Want tools without personality?** → Ecosystem Only
+    - **Just testing or want memory only?** → Minimal
+    - **Know exactly what you want?** → Custom
+  </Step>
+  
+  <Step title="Consider your team">
+    - **Individual developer**: Any preset works
+    - **Team standardization**: Full Gentleman or Ecosystem Only
+    - **Custom workflows**: Custom preset
+  </Step>
+  
+  <Step title="Try and iterate">
+    You can always run the installer again with a different preset. Gentle AI backs up existing configs before making changes.
+    
+    ```bash
+    # Start minimal
+    gentle-ai install --agent claude-code --preset minimal
+    
+    # Later upgrade to full
+    gentle-ai install --agent claude-code --preset full-gentleman
+    ```
+  </Step>
+</Steps>
+
+## Preset Comparison Table
+
+| Component | Full Gentleman | Ecosystem Only | Minimal | Custom |
+|-----------|----------------|----------------|---------|--------|
+| **Engram** | ✓ | ✓ | ✓ | Optional |
+| **SDD** | ✓ | ✓ | ✓ | Optional |
+| **Skills** | 11 (9 SDD + 2 foundation) | 11 (9 SDD + 2 foundation) | 9 (SDD only) | Select individually |
+| **Context7** | ✓ | ✓ | ✗ | Optional |
+| **GGA** | ✓ | ✓ | ✗ | Optional |
+| **Persona** | Gentleman | Neutral | Neutral | Choose: Gentleman/Neutral/Custom |
+| **Permissions** | ✓ | ✗ | ✗ | Optional |
+| **Theme** | ✓ | ✗ | ✗ | Optional |
+| **Use Case** | Full experience | Tools only | Memory only | Specific needs |
+
+<Info>
+All presets install to the same agent config paths. You can switch presets by running the installer again — it will merge or replace configs based on your choice.
+</Info>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Install your first preset and get started
+  </Card>
+  
+  <Card title="Components" icon="puzzle-piece" href="/components/overview">
+    Learn about individual components in detail
+  </Card>
+</CardGroup>

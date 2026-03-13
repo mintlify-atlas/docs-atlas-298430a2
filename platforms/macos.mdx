@@ -1,0 +1,191 @@
+---
+title: macOS Support
+description: Installing and configuring Gentle AI on macOS
+---
+
+Gentle AI fully supports macOS on both Apple Silicon (M1/M2/M3/M4) and Intel processors.
+
+## Installation
+
+### Recommended: Homebrew
+
+The easiest way to install on macOS:
+
+```bash
+brew tap Gentleman-Programming/homebrew-tap
+brew install gentle-ai
+```
+
+Homebrew handles updates natively:
+
+```bash
+brew upgrade gentle-ai
+```
+
+### Quick Install Script
+
+Downloads the latest pre-built binary from GitHub Releases:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash
+```
+
+The script will:
+1. Auto-detect your architecture (arm64 or amd64)
+2. Download the appropriate release binary
+3. Verify the checksum
+4. Install to `/usr/local/bin` or `~/.local/bin`
+5. Launch the interactive TUI
+
+### Alternative Methods
+
+<CodeGroup>
+```bash Go Install
+# Requires Go 1.24+
+go install github.com/gentleman-programming/gentle-ai/cmd/gentle-ai@latest
+```
+
+```bash Manual Download
+# Download from GitHub Releases
+curl -LO https://github.com/Gentleman-Programming/gentle-ai/releases/latest/download/gentle-ai_<version>_darwin_<arch>.tar.gz
+tar -xzf gentle-ai_*.tar.gz
+mv gentle-ai /usr/local/bin/
+```
+</CodeGroup>
+
+## Prerequisites
+
+Gentle AI requires the following tools on macOS:
+
+| Tool | Install Command | Notes |
+|------|----------------|-------|
+| git | `brew install git` | Usually pre-installed with Xcode Command Line Tools |
+| curl | `brew install curl` | Pre-installed on macOS |
+| node | `brew install node` | Minimum version: 18.0.0 |
+| npm | Included with node | Installed automatically with Node.js |
+| brew | [Install Homebrew](https://brew.sh) | Recommended package manager |
+
+The Gentle AI installer will detect missing tools and offer to install them automatically.
+
+## Architecture Detection
+
+The installer automatically detects your Mac's architecture:
+
+- **Apple Silicon** (M1/M2/M3/M4): `darwin/arm64`
+- **Intel**: `darwin/amd64`
+
+Release binaries are built specifically for each architecture.
+
+## Configuration Paths
+
+Gentle AI installs agent configurations to the following locations on macOS:
+
+| Agent | Config Path |
+|-------|-------------|
+| Claude Code | `~/.claude/` |
+| OpenCode | `~/.config/opencode/` |
+| Gemini CLI | `~/.gemini/` |
+| Cursor | `~/.cursor/` |
+| VS Code Copilot | `~/Library/Application Support/Code/User/` (settings, MCP, prompts)<br/>`~/.copilot/` (skills) |
+
+### Config Structure Example
+
+For Claude Code (`~/.claude/`):
+
+```
+~/.claude/
+├── skills/                 # Injected skill files
+│   ├── sdd/
+│   └── foundation/
+├── mcp.json               # MCP server configuration
+├── system-instructions.md # Persona and system prompt
+└── config.json            # Agent settings
+```
+
+## npm Global Install Behavior
+
+On macOS, npm global install behavior depends on your Node.js installation method:
+
+### With nvm/fnm/volta
+
+No sudo required — npm prefix is under your home directory:
+
+```bash
+npm install -g @modelcontextprotocol/server-context7
+```
+
+### With Homebrew or system Node
+
+May require sudo for global installs:
+
+```bash
+sudo npm install -g @modelcontextprotocol/server-context7
+```
+
+Gentle AI auto-detects your npm configuration and adjusts commands accordingly.
+
+## Shell Support
+
+Gentle AI detects your shell from the `$SHELL` environment variable:
+
+- **Zsh** (macOS default since Catalina)
+- **Bash**
+- **Fish**
+- Any POSIX-compatible shell
+
+## Troubleshooting
+
+### Binary Not Found After Install
+
+If `gentle-ai` is not found after installation:
+
+1. Check if the install directory is in your PATH:
+   ```bash
+   echo $PATH
+   ```
+
+2. Common install locations:
+   - Homebrew: `/usr/local/bin/gentle-ai` (Intel) or `/opt/homebrew/bin/gentle-ai` (Apple Silicon)
+   - Go install: `$(go env GOPATH)/bin/gentle-ai`
+   - Manual: `/usr/local/bin/gentle-ai` or `~/.local/bin/gentle-ai`
+
+3. Add to PATH if needed (in `~/.zshrc` or `~/.bash_profile`):
+   ```bash
+   export PATH="$PATH:~/.local/bin"
+   ```
+
+### Permission Denied
+
+If you get permission errors during installation:
+
+```bash
+sudo chown -R $(whoami) /usr/local/bin
+```
+
+Or use the `--dir` flag to install to a user-writable location:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash -s -- --dir ~/.local/bin
+```
+
+### Homebrew Issues
+
+If the Homebrew tap fails:
+
+```bash
+# Refresh the tap
+brew untap Gentleman-Programming/homebrew-tap
+brew tap Gentleman-Programming/homebrew-tap
+brew install gentle-ai
+```
+
+## Next Steps
+
+After installation:
+
+1. Run `gentle-ai` to launch the interactive TUI
+2. Select your AI agent(s) to configure
+3. Choose components and skills to install
+4. Follow the prompts to complete setup
+
+See [Getting Started](/quickstart) for a full walkthrough.

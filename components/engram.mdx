@@ -1,0 +1,180 @@
+---
+title: Engram Component
+description: Persistent cross-session memory for AI coding agents
+---
+
+Engram is an MCP (Model Context Protocol) server that provides persistent, cross-session memory for your AI coding agents. It allows agents to remember context, decisions, and learnings across multiple conversations.
+
+## What It Does
+
+Engram gives your AI agent a memory layer that persists between sessions:
+
+- **Remember decisions** — "Why did we choose library X over Y?"
+- **Store learnings** — "This API has a rate limit we hit last week"
+- **Maintain context** — "User prefers tabs over spaces"
+- **Cross-session continuity** — Pick up where you left off yesterday
+
+## How It Works
+
+Engram is installed as both:
+
+1. **Global binary** — `engram` command installed via npm or your package manager
+2. **MCP server config** — Registered in your agent's MCP configuration
+
+### Installation Strategy
+
+The Engram component injects configuration differently based on your agent:
+
+<Tabs>
+  <Tab title="Claude Code">
+    Writes a separate MCP server file:
+    
+    ```json
+    ~/.claude/mcp-servers/engram.json
+    {
+      "command": "engram",
+      "args": []
+    }
+    ```
+    
+    Also injects the Engram protocol into `~/.claude/system-prompt.md` as a markdown section.
+  </Tab>
+  
+  <Tab title="OpenCode">
+    Merges into `~/.config/opencode/opencode.json`:
+    
+    ```json
+    {
+      "mcp": {
+        "engram": {
+          "command": ["engram", "mcp"],
+          "enabled": true,
+          "type": "local"
+        }
+      }
+    }
+    ```
+    
+    System prompt injection follows the markdown sections strategy.
+  </Tab>
+  
+  <Tab title="Gemini CLI / Cursor">
+    Merges into `settings.json`:
+    
+    ```json
+    {
+      "mcpServers": {
+        "engram": {
+          "command": "engram",
+          "args": []
+        }
+      }
+    }
+    ```
+  </Tab>
+  
+  <Tab title="VS Code Copilot">
+    Merges into `mcp.json`:
+    
+    ```json
+    {
+      "servers": {
+        "engram": {
+          "command": "engram",
+          "args": ["mcp"]
+        }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+### System Prompt Integration
+
+For agents that support system prompts, Engram injects a protocol section that teaches the agent:
+
+- When to store memories (key decisions, user preferences, gotchas)
+- How to query memories (semantic search)
+- Memory hygiene (update vs create new)
+
+This is injected from the embedded asset `claude/engram-protocol.md`.
+
+## Configuration
+
+Engram is installed globally and requires no per-project configuration. The MCP server runs automatically when your agent starts.
+
+### Binary Installation
+
+The `engram` binary is installed via:
+
+```bash
+# Via npm (cross-platform)
+npm install -g @upstash/engram
+
+# Via Homebrew (macOS/Linux)
+brew install engram
+
+# Via package manager (Linux)
+sudo apt install engram   # Ubuntu/Debian
+sudo pacman -S engram     # Arch
+```
+
+Gentle AI handles this automatically based on your platform.
+
+## Implementation Details
+
+The Engram component is implemented in:
+
+- `internal/components/engram/inject.go` — MCP config and system prompt injection
+- `internal/components/engram/install.go` — Binary installation via package managers
+- `internal/components/engram/verify.go` — Post-install health checks
+
+### Injection Logic
+
+From `inject.go:30`:
+
+```go
+func Inject(homeDir string, adapter agents.Adapter) (InjectionResult, error) {
+    if !adapter.SupportsMCP() {
+        return InjectionResult{}, nil
+    }
+    
+    // Strategy 1: Separate MCP files (Claude Code)
+    // Strategy 2: Merge into settings (Gemini, OpenCode)
+    // Strategy 3: MCP config file (Cursor, VS Code)
+    
+    switch adapter.MCPStrategy() {
+    case model.StrategySeparateMCPFiles:
+        // Write ~/.claude/mcp-servers/engram.json
+    case model.StrategyMergeIntoSettings:
+        // Merge into settings.json or opencode.json
+    case model.StrategyMCPConfigFile:
+        // Merge into mcp.json
+    }
+    
+    // Also inject Engram protocol into system prompt
+    if adapter.SupportsSystemPrompt() {
+        // Inject markdown section with Engram usage instructions
+    }
+}
+```
+
+## Verification
+
+After installation, Engram verifies:
+
+1. Binary is on PATH and executable
+2. MCP config file exists and is valid JSON
+3. System prompt section is present (if applicable)
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="SDD Component" icon="diagram-project" href="/components/sdd">
+    Learn about Spec-Driven Development workflow
+  </Card>
+  
+  <Card title="Skills Component" icon="book" href="/components/skills">
+    Explore the curated skill library
+  </Card>
+</CardGroup>

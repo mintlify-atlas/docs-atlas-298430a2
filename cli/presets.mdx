@@ -1,0 +1,263 @@
+---
+title: "Presets"
+description: "Pre-defined component and skill bundles"
+---
+
+## Overview
+
+Presets are pre-configured bundles of components and skills. Use them to quickly install a recommended stack without manually selecting every component.
+
+## Available Presets
+
+| Preset ID | Name | Use Case |
+|-----------|------|----------|
+| `full-gentleman` | Full Gentleman | Complete Gentle AI stack — recommended for most users |
+| `ecosystem-only` | Ecosystem Only | Full workflow without theme — lighter install |
+| `minimal` | Minimal | Memory and persona only — smallest footprint |
+| `custom` | Custom | Manual component and skill selection |
+
+## Preset Details
+
+### full-gentleman (Full Gentleman)
+
+**Recommended for most users.** Installs the complete Gentle AI ecosystem with all components and skills.
+
+**Components:**
+- `engram` — Persistent cross-session memory
+- `sdd` — Spec-Driven Development workflow (9-phase orchestrator)
+- `skills` — Curated coding skill library
+- `context7` — MCP server for real-time library documentation
+- `persona` — Teaching-oriented mentor behavior (gentleman mode)
+- `permissions` — Security-first defaults and guardrails
+- `gga` — Gentleman Guardian Angel AI provider switcher
+- `theme` — Gentleman Kanagawa theme overlay
+
+**Skills (11 total):**
+
+SDD Skills (9):
+- `sdd-init` — Bootstrap SDD context in a project
+- `sdd-explore` — Investigate codebase before committing to a change
+- `sdd-propose` — Create change proposal with intent, scope, approach
+- `sdd-spec` — Write specifications with requirements and scenarios
+- `sdd-design` — Technical design with architecture decisions
+- `sdd-tasks` — Break down a change into implementation tasks
+- `sdd-apply` — Implement tasks following specs and design
+- `sdd-verify` — Validate implementation matches specs
+- `sdd-archive` — Sync delta specs to main specs and archive
+
+Foundation Skills (2):
+- `go-testing` — Go testing patterns including Bubbletea TUI testing
+- `skill-creator` — Create new AI agent skills following the Agent Skills spec
+
+**Persona:**
+- `gentleman` — Teaching-oriented mentor; pushes back on bad practices, explains the why
+
+**Example:**
+```bash
+gentle-ai install --agent claude-code,opencode --preset full-gentleman
+```
+
+---
+
+### ecosystem-only (Ecosystem Only)
+
+**Lighter install without theme.** Includes all workflow components and P0 skills. Good for users who want the full stack but prefer their own theme.
+
+**Components:**
+- `engram` — Persistent cross-session memory
+- `sdd` — Spec-Driven Development workflow
+- `skills` — Curated coding skill library
+- `context7` — MCP server for real-time library documentation
+- `persona` — Teaching-oriented mentor behavior (gentleman mode)
+- `permissions` — Security-first defaults and guardrails
+- `gga` — Gentleman Guardian Angel AI provider switcher
+
+**Skills (11 total):**
+- All 9 SDD skills (same as full-gentleman)
+- All 2 foundation skills (same as full-gentleman)
+
+**Persona:**
+- `gentleman`
+
+**Difference from full-gentleman:**
+- Excludes `theme` component
+
+**Example:**
+```bash
+gentle-ai install --agent cursor --preset ecosystem-only
+```
+
+---
+
+### minimal (Minimal)
+
+**Smallest footprint.** Installs only memory (engram), persona, and permissions. No workflow, no skills, no MCP servers.
+
+**Components:**
+- `engram` — Persistent cross-session memory
+- `persona` — Teaching-oriented mentor behavior (gentleman mode)
+- `permissions` — Security-first defaults and guardrails
+
+**Skills:**
+- None (9 SDD skills only, as base requirement for workflow)
+
+Note: Even though the minimal preset doesn't include the `skills` component, it still includes the 9 SDD skills internally as they are required by the SDD workflow orchestrator. However, foundation skills (go-testing, skill-creator) are excluded.
+
+**Persona:**
+- `gentleman`
+
+**Use cases:**
+- Testing Gentle AI without full commitment
+- Users who only want memory and persona
+- Existing workflows that don't need SDD orchestration
+- Resource-constrained environments
+
+**Example:**
+```bash
+gentle-ai install --agent gemini-cli --preset minimal
+```
+
+---
+
+### custom (Custom)
+
+**Full manual control.** Select components and skills individually. Requires explicit `--component` and `--skill` flags.
+
+**Components:**
+- None by default (you must specify with `--component`)
+
+**Skills:**
+- None by default (you must specify with `--skill`)
+
+**Persona:**
+- You must specify with `--persona` (no default)
+
+**Example:**
+```bash
+gentle-ai install --preset custom \
+  --agent claude-code \
+  --component engram,skills,context7 \
+  --skill go-testing,skill-creator \
+  --persona neutral
+```
+
+**When to use:**
+- You need a specific subset of components
+- You're integrating with existing tooling
+- You want to exclude certain parts of the ecosystem
+- You're experimenting with different configurations
+
+---
+
+## Preset Comparison
+
+| Feature | full-gentleman | ecosystem-only | minimal | custom |
+|---------|----------------|----------------|---------|--------|
+| **Components** | 8 | 7 | 3 | Manual |
+| **Skills** | 11 | 11 | 0 (9 SDD internal) | Manual |
+| **Persona** | gentleman | gentleman | gentleman | Manual |
+| **Memory (Engram)** | Yes | Yes | Yes | Optional |
+| **SDD Workflow** | Yes | Yes | No | Optional |
+| **Skills Component** | Yes | Yes | No | Optional |
+| **Context7 MCP** | Yes | Yes | No | Optional |
+| **GGA Provider Switcher** | Yes | Yes | No | Optional |
+| **Permissions** | Yes | Yes | Yes | Optional |
+| **Theme** | Yes | No | No | Optional |
+
+## Choosing a Preset
+
+### When to use full-gentleman
+
+- You want the complete Gentle AI experience
+- You're a Gentleman Programming community member
+- You want all skills and tools available
+- You're okay with the theme overlay
+
+**Recommended for:**
+- New users
+- Full-stack developers
+- Team-based development
+- Learning-oriented workflows
+
+### When to use ecosystem-only
+
+- You want the full workflow without theme
+- You have your own editor theme preferences
+- You want a slightly lighter install
+- You need all skills and tools
+
+**Recommended for:**
+- Users who customize their theme heavily
+- Teams with existing style guides
+- Minimal visual changes to agents
+
+### When to use minimal
+
+- You only want memory (engram) and persona
+- You're testing Gentle AI
+- You have your own workflows and skills
+- You want the smallest possible footprint
+
+**Recommended for:**
+- Evaluation and testing
+- Users who only want memory
+- Resource-constrained systems
+- Gradual adoption (install more components later)
+
+### When to use custom
+
+- You need a specific component combination
+- You're integrating with existing tooling
+- You're an advanced user
+- You want fine-grained control
+
+**Recommended for:**
+- Advanced users
+- Custom workflows
+- CI/CD pipelines with specific requirements
+- Experimental configurations
+
+## Modifying Presets
+
+You can use a preset as a base and override specific parts:
+
+### Change Persona
+
+```bash
+# Use full-gentleman but with neutral persona
+gentle-ai install --agent claude-code --preset full-gentleman --persona neutral
+```
+
+### Add Components to Minimal
+
+```bash
+# Start with minimal, add sdd and skills
+gentle-ai install --agent opencode --preset minimal
+gentle-ai install --agent opencode --component sdd,skills --preset full-gentleman
+```
+
+### Remove Components from Full
+
+```bash
+# Use full-gentleman components but exclude theme
+gentle-ai install --agent cursor --preset ecosystem-only
+```
+
+## Preset Evolution
+
+Presets are defined in code and may change between versions:
+
+**Current (v1.2+):**
+- `full-gentleman`: 8 components, 11 skills
+- `ecosystem-only`: 7 components, 11 skills
+- `minimal`: 3 components, 9 SDD skills (internal)
+
+**Check your version:**
+```bash
+gentle-ai --version
+```
+
+To see exactly what a preset includes in your version, use dry-run:
+```bash
+gentle-ai install --dry-run --agent claude-code --preset full-gentleman
+```

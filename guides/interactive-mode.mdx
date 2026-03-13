@@ -1,0 +1,212 @@
+---
+title: Interactive Mode
+description: Using the Bubbletea TUI to configure your AI agent ecosystem
+---
+
+## Overview
+
+When you run `gentle-ai` without any flags, it launches an interactive terminal UI (TUI) built with Bubbletea. The TUI guides you through every configuration step with visual feedback and navigation.
+
+## Starting the TUI
+
+```bash
+gentle-ai
+```
+
+The TUI will:
+- Auto-detect your system platform and package manager
+- Scan for existing AI agent installations
+- Check system dependencies in the background
+- Show update notifications if newer versions are available
+
+## Navigation Controls
+
+| Key | Action |
+|-----|--------|
+| `j` or `↓` | Move down |
+| `k` or `↑` | Move up |
+| `space` | Toggle selection (checkboxes) |
+| `enter` | Confirm selection / Continue |
+| `esc` | Go back to previous screen |
+| `q` or `ctrl+c` | Quit |
+
+## Workflow Screens
+
+The TUI guides you through a linear workflow. Use `esc` to go back if you need to change a previous choice.
+
+<Steps>
+  <Step title="Welcome Screen">
+    Choose from:
+    - **Start installation** — Begin the configuration wizard
+    - **Manage backups** — Restore a previous configuration snapshot
+    - **Quit** — Exit without changes
+
+    If updates are available for `gentle-ai` or ecosystem tools, a banner appears at the top.
+  </Step>
+
+  <Step title="System Detection">
+    The TUI shows detected platform information:
+    - Operating system (macOS, Linux distro, Windows)
+    - Package manager (brew, apt, pacman, winget)
+    - Existing agent installations (Claude Code, OpenCode, Gemini CLI, Cursor, VS Code Copilot)
+    - Dependency status (git, curl, node, npm, go, brew)
+
+    Review the detection results and press **Continue** to proceed.
+  </Step>
+
+  <Step title="Agent Selection">
+    Pick which AI agents you want to configure. Multiple agents can be selected.
+
+    Available agents:
+    - `claude-code`
+    - `opencode`
+    - `gemini-cli`
+    - `cursor`
+    - `vscode-copilot`
+
+    Use `space` to toggle each agent on/off. Agents already installed on your system are pre-selected.
+
+    Press **Continue** when you've selected all desired agents.
+  </Step>
+
+  <Step title="Persona Selection">
+    Choose your agent's behavior mode:
+
+    - **Gentleman** — Teaching-oriented mentor persona. Pushes back on bad practices and explains the "why" behind decisions.
+    - **Neutral** — Clean, professional tone with no personality overlay.
+    - **Custom** — Bring your own persona instructions (advanced).
+
+    Select with `enter`.
+  </Step>
+
+  <Step title="Preset Selection">
+    Choose a configuration preset:
+
+    - **Full Gentleman** — Everything: memory, SDD, skills, docs, persona & security
+    - **Ecosystem Only** — Core tools only: memory, SDD, skills & docs (no persona/security)
+    - **Minimal** — Just Engram persistent memory
+    - **Custom** — Pick individual components yourself
+
+    The preset determines which components are installed. Select with `enter`.
+  </Step>
+
+  <Step title="Dependency Tree">
+    **For preset configurations (Full Gentleman, Ecosystem Only, Minimal):**
+    - Shows the ordered list of components that will be installed
+    - Auto-added dependencies are highlighted in orange
+    - Read-only view (no toggles)
+
+    **For Custom preset:**
+    - Shows checkboxes for all available components
+    - Use `space` or `enter` to toggle individual components
+    - The dependency resolver automatically includes required dependencies
+
+    Press **Continue** to proceed to the review screen.
+  </Step>
+
+  <Step title="Review Plan">
+    Final confirmation screen showing:
+    - Selected agents
+    - Selected persona
+    - Selected preset
+    - Ordered component list (with auto-dependencies marked)
+    - Platform decision (OS, package manager, support status)
+    - Number of prepare and apply steps
+
+    **Options:**
+    - **Start Installation** — Begin applying changes
+    - **Back** — Return to dependency tree screen to make changes
+
+    This is your last chance to review before changes are written to disk.
+  </Step>
+
+  <Step title="Installing">
+    The installation pipeline runs with real-time progress:
+    - Animated spinner indicates active progress
+    - Step-by-step log output
+    - Progress bars for each phase (prepare, apply)
+    - Automatic rollback if critical steps fail
+
+    Pipeline stages:
+    1. **Prepare: check dependencies** — Validates system prerequisites
+    2. **Prepare: backup snapshot** — Creates timestamped backup of existing configs
+    3. **Apply: agent installation** — Installs missing agents (if needed)
+    4. **Apply: component injection** — Writes configs, skills, and MCP servers for each component
+
+    Press `enter` to continue once installation completes.
+  </Step>
+
+  <Step title="Complete">
+    Installation summary showing:
+    - Number of agents configured
+    - Number of components installed
+    - Failed steps (if any)
+    - Missing dependencies (if any)
+    - Available updates (if any)
+    - Post-install notes (e.g., GGA setup instructions)
+
+    Press `enter` or `q` to exit.
+  </Step>
+</Steps>
+
+## Backup Management
+
+From the welcome screen, select **Manage backups** to view and restore previous configuration snapshots.
+
+Each backup includes:
+- Timestamp of creation
+- List of files captured in the snapshot
+- Restore capability
+
+Select a backup and press `enter` to restore it. The restore process will overwrite current configs with the snapshot files.
+
+## Component Selection (Custom Preset)
+
+When using the **Custom** preset, you can pick individual components:
+
+| Component | ID | Description |
+|-----------|-----|-------------|
+| Engram | `engram` | Persistent cross-session memory |
+| SDD | `sdd` | Spec-Driven Development workflow (9 phases) |
+| Skills | `skills` | Curated coding skill library |
+| Context7 | `context7` | MCP server for live framework/library documentation |
+| Persona | `persona` | Gentleman, neutral, or custom behavior mode |
+| Permissions | `permissions` | Security-first defaults and guardrails |
+| GGA | `gga` | Gentleman Guardian Angel — AI provider switcher |
+| Theme | `theme` | Gentleman Kanagawa theme overlay |
+
+The dependency resolver automatically includes required dependencies. For example, selecting `skills` will automatically include `sdd` (which depends on `engram`).
+
+## Real-World Example
+
+```bash
+# Launch TUI
+gentle-ai
+
+# Navigate through:
+# 1. Welcome → Start installation
+# 2. Detection → Continue (review platform info)
+# 3. Agents → Toggle claude-code, opencode (space), Continue
+# 4. Persona → Select "gentleman" (enter)
+# 5. Preset → Select "full-gentleman" (enter)
+# 6. Dependency Tree → Review components, Continue
+# 7. Review → Confirm, Start Installation
+# 8. Installing → Wait for pipeline to complete
+# 9. Complete → Press enter to exit
+```
+
+## Troubleshooting
+
+### TUI doesn't render correctly
+- Ensure your terminal supports 256 colors
+- Try resizing the terminal window
+- Use a modern terminal emulator (Ghostty, iTerm2, Alacritty, Windows Terminal)
+
+### Can't go back during installation
+- The `esc` key is disabled during the installation phase to prevent interrupting the pipeline
+- Use `ctrl+c` to force quit (may leave configs in incomplete state)
+
+### Missing dependencies
+- The TUI runs even if dependencies are missing
+- Install missing deps manually before starting
+- Or let the pipeline attempt auto-installation (requires appropriate package manager)

@@ -1,0 +1,278 @@
+---
+title: Windows Support
+description: Installing and configuring Gentle AI on Windows 10 and 11
+---
+
+Gentle AI fully supports Windows 10 and Windows 11 with native PowerShell installation.
+
+## Installation
+
+### Quick Install (Recommended)
+
+Open PowerShell and run:
+
+```powershell
+irm https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.ps1 | iex
+```
+
+This will:
+1. Auto-detect your architecture (amd64 or arm64)
+2. Download the latest release binary (`.zip` format)
+3. Verify the checksum
+4. Install to `%LOCALAPPDATA%\gentle-ai\bin`
+5. Launch the interactive TUI
+
+### Alternative Methods
+
+<CodeGroup>
+```powershell Go Install
+# Requires Go 1.24+
+go install github.com/gentleman-programming/gentle-ai/cmd/gentle-ai@latest
+```
+
+```powershell Manual Download
+# Download from GitHub Releases
+$version = "1.0.0"  # Replace with latest version
+$arch = "amd64"     # or "arm64"
+Invoke-WebRequest -Uri "https://github.com/Gentleman-Programming/gentle-ai/releases/download/v$version/gentle-ai_${version}_windows_${arch}.zip" -OutFile gentle-ai.zip
+Expand-Archive gentle-ai.zip -DestinationPath .
+```
+</CodeGroup>
+
+## Windows-Specific Notes
+
+### Package Manager: winget
+
+Gentle AI uses **winget** (Windows Package Manager) for automatic dependency installation. Winget is pre-installed on:
+
+- Windows 11 (all versions)
+- Windows 10 version 1809 and later (via Microsoft Store)
+
+If winget is not available, install from the [Microsoft Store](https://aka.ms/getwinget).
+
+### No sudo Required
+
+Unlike macOS/Linux, **npm global installs do not require elevated permissions** on Windows:
+
+```powershell
+# No sudo/admin needed
+npm install -g @modelcontextprotocol/server-context7
+```
+
+Npm's global prefix is user-writable by default on Windows.
+
+### curl Pre-installed
+
+**curl is pre-installed** on Windows 10 (version 1803+) and Windows 11. No separate installation needed.
+
+### PowerShell Default Shell
+
+When the `$SHELL` environment variable is not set, Gentle AI defaults to **PowerShell** on Windows.
+
+### Archive Format
+
+Release archives use **`.zip` format** on Windows (instead of `.tar.gz` used on macOS/Linux).
+
+Example: `gentle-ai_1.0.0_windows_amd64.zip`
+
+## Prerequisites
+
+Gentle AI requires the following tools on Windows:
+
+| Tool | Install Command | Notes |
+|------|----------------|-------|
+| git | `winget install Git.Git` | Required |
+| curl | Pre-installed | Included in Windows 10 1803+ |
+| node | `winget install OpenJS.NodeJS.LTS` | Minimum version: 18.0.0 |
+| npm | Included with node | Installed automatically with Node.js |
+| go | `winget install GoLang.Go` | Optional (for building from source) |
+
+The Gentle AI installer will detect missing tools and offer to install them automatically using winget.
+
+## Configuration Paths
+
+Agent configuration files are stored in:
+
+| Agent | Config Path |
+|-------|-------------|
+| Claude Code | `%USERPROFILE%\.claude\` |
+| OpenCode | `%USERPROFILE%\.config\opencode\` |
+| Gemini CLI | `%USERPROFILE%\.gemini\` |
+| Cursor | `%USERPROFILE%\.cursor\` |
+| VS Code Copilot | `%APPDATA%\Code\User\` (settings, MCP, prompts)<br/>`%USERPROFILE%\.copilot\` (skills) |
+
+### Example Paths
+
+For a user named `john`:
+
+- Claude Code: `C:\Users\john\.claude\`
+- OpenCode: `C:\Users\john\.config\opencode\`
+- VS Code Copilot: `C:\Users\john\AppData\Roaming\Code\User\`
+
+### Config Structure Example
+
+For Claude Code (`%USERPROFILE%\.claude\`):
+
+```
+C:\Users\john\.claude\
+├── skills\                # Injected skill files
+│   ├── sdd\
+│   └── foundation\
+├── mcp.json              # MCP server configuration
+├── system-instructions.md # Persona and system prompt
+└── config.json           # Agent settings
+```
+
+## Security Verification
+
+Some antivirus products may flag unsigned Go binaries heuristically. To verify the integrity of a downloaded binary:
+
+### 1. Download Checksums
+
+From the same release tag, download `checksums.txt`:
+
+```powershell
+$version = "v1.0.0"  # Replace with actual version
+Invoke-WebRequest -Uri "https://github.com/Gentleman-Programming/gentle-ai/releases/download/$version/checksums.txt" -OutFile checksums.txt
+```
+
+### 2. Compute Local Hash
+
+```powershell
+Get-FileHash .\gentle-ai_1.0.0_windows_amd64.zip -Algorithm SHA256
+```
+
+### 3. Compare with checksums.txt
+
+Find the line in `checksums.txt` that matches your file and compare the hash.
+
+If the hash matches, the file is authentic for that release.
+
+### Example
+
+```powershell
+# Output from Get-FileHash
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          A1B2C3D4E5F6...                                                       C:\Downloads\gentle-ai_1.0.0_windows_amd64.zip
+
+# Line from checksums.txt
+A1B2C3D4E5F6...  gentle-ai_1.0.0_windows_amd64.zip
+```
+
+If these match, the binary is safe to use.
+
+## Architecture Support
+
+Release binaries are available for:
+
+- **amd64** (x86_64): Most desktop and laptop systems
+- **arm64**: Surface Pro X, ARM-based Windows devices
+
+The installer automatically detects your system architecture.
+
+## PATH Configuration
+
+After installation, you may need to add the install directory to your PATH:
+
+### Temporary (Current Session)
+
+```powershell
+$env:PATH += ";$env:LOCALAPPDATA\gentle-ai\bin"
+```
+
+### Permanent (All Sessions)
+
+```powershell
+[Environment]::SetEnvironmentVariable('PATH', $env:PATH + ";$env:LOCALAPPDATA\gentle-ai\bin", 'User')
+```
+
+Restart your terminal after making PATH changes.
+
+## Troubleshooting
+
+### Binary Not Found After Install
+
+If `gentle-ai` is not found after installation:
+
+1. Check your PATH:
+   ```powershell
+   $env:PATH -split ';'
+   ```
+
+2. Common install locations:
+   - PowerShell script: `%LOCALAPPDATA%\gentle-ai\bin\gentle-ai.exe`
+   - Go install: `%USERPROFILE%\go\bin\gentle-ai.exe`
+
+3. Add to PATH if missing (see [PATH Configuration](#path-configuration))
+
+4. Restart your terminal for PATH changes to take effect
+
+### Permission Denied
+
+If you get permission errors:
+
+1. Run PowerShell as Administrator (right-click → "Run as administrator")
+2. Or use a custom install directory that's user-writable:
+   ```powershell
+   .\install.ps1 -InstallDir "$env:USERPROFILE\bin"
+   ```
+
+### Execution Policy Restrictions
+
+If you see "script execution is disabled on this system":
+
+```powershell
+# Allow scripts for current session
+Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
+
+# Then run the installer
+irm https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.ps1 | iex
+```
+
+Or download and run the script manually:
+
+```powershell
+Invoke-WebRequest -Uri https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.ps1 -OutFile install.ps1
+PowerShell.exe -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+### Antivirus False Positives
+
+If your antivirus flags the binary:
+
+1. Verify the checksum (see [Security Verification](#security-verification))
+2. Add an exception for `gentle-ai.exe` in your antivirus software
+3. Or build from source using Go:
+   ```powershell
+   go install github.com/gentleman-programming/gentle-ai/cmd/gentle-ai@latest
+   ```
+
+### winget Not Found
+
+If winget is not available:
+
+1. Update Windows to the latest version
+2. Install from the Microsoft Store: [App Installer](https://aka.ms/getwinget)
+3. Or use Go install method instead
+
+## PowerShell Versions
+
+Gentle AI's install script requires PowerShell 5.1 or later (included in Windows 10/11).
+
+To check your version:
+
+```powershell
+$PSVersionTable.PSVersion
+```
+
+## Next Steps
+
+After installation:
+
+1. Run `gentle-ai` to launch the interactive TUI
+2. Select your AI agent(s) to configure
+3. Choose components and skills to install
+4. Follow the prompts to complete setup
+
+See [Getting Started](/quickstart) for a full walkthrough.

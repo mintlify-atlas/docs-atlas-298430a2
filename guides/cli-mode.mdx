@@ -1,0 +1,317 @@
+---
+title: CLI Mode
+description: Non-interactive installation using command-line flags
+---
+
+## Overview
+
+CLI mode lets you install the Gentle AI ecosystem without interactive prompts. This is ideal for automation, CI/CD pipelines, dotfile repos, and scripted deployments.
+
+## Basic Usage
+
+```bash
+gentle-ai install [flags]
+```
+
+## CLI Flags
+
+| Flag | Type | Description |
+|------|------|-------------|
+| `--agent`, `--agents` | string | Comma-separated list of agents to configure |
+| `--component`, `--components` | string | Comma-separated list of components to install |
+| `--skill`, `--skills` | string | Comma-separated list of skills to install |
+| `--persona` | string | Persona mode: `gentleman`, `neutral`, or `custom` |
+| `--preset` | string | Preset: `full-gentleman`, `ecosystem-only`, `minimal`, or `custom` |
+| `--dry-run` | bool | Preview the install plan without applying changes |
+| `--version`, `-v` | bool | Print version and exit |
+
+## Examples
+
+<CodeGroup>
+
+```bash Full Gentleman for Multiple Agents
+# Install the complete ecosystem for Claude Code, OpenCode, and Gemini CLI
+gentle-ai install \
+  --agent claude-code,opencode,gemini-cli \
+  --preset full-gentleman
+```
+
+```bash Minimal Setup for Cursor
+# Install only Engram memory for Cursor
+gentle-ai install \
+  --agent cursor \
+  --preset minimal
+```
+
+```bash Custom Components
+# Pick specific components and skills
+gentle-ai install \
+  --agent claude-code \
+  --component engram,sdd,skills,context7,persona,permissions \
+  --skill go-testing,skill-creator \
+  --persona gentleman
+```
+
+```bash Dry Run
+# Preview the plan without making changes
+gentle-ai install --dry-run \
+  --agent claude-code,opencode \
+  --preset full-gentleman
+```
+
+```bash Single Agent, Ecosystem Only
+# Core tools (no persona/security) for OpenCode
+gentle-ai install \
+  --agent opencode \
+  --preset ecosystem-only
+```
+
+```bash All Agents, Full Stack
+# Configure every supported agent with the full Gentleman stack
+gentle-ai install \
+  --agent claude-code,opencode,gemini-cli,cursor,vscode-copilot \
+  --preset full-gentleman
+```
+
+</CodeGroup>
+
+## Presets vs Custom Configuration
+
+### Using Presets
+
+Presets are the easiest way to configure the ecosystem. Just specify `--preset` and optionally override the persona:
+
+```bash
+gentle-ai install --agent opencode --preset full-gentleman
+```
+
+Available presets:
+- `full-gentleman` — All components + all skills + gentleman persona
+- `ecosystem-only` — All components + P0 skills + gentleman persona (no theme)
+- `minimal` — Engram + Persona + Permissions only
+- `custom` — Requires explicit `--component` and `--skill` flags
+
+### Custom Configuration
+
+For full control, use `--preset custom` and specify individual components:
+
+```bash
+gentle-ai install \
+  --agent claude-code \
+  --preset custom \
+  --component engram,sdd,skills \
+  --skill go-testing,sdd-init,sdd-propose \
+  --persona neutral
+```
+
+Available components:
+- `engram` — Persistent cross-session memory
+- `sdd` — Spec-Driven Development workflow
+- `skills` — Curated coding skill library
+- `context7` — MCP server for live documentation
+- `persona` — Gentleman, neutral, or custom behavior
+- `permissions` — Security-first defaults
+- `gga` — AI provider switcher
+- `theme` — Gentleman Kanagawa theme
+
+Available skills (installed with `skills` component):
+- **SDD:** `sdd-init`, `sdd-explore`, `sdd-propose`, `sdd-spec`, `sdd-design`, `sdd-tasks`, `sdd-apply`, `sdd-verify`, `sdd-archive`
+- **Foundation:** `go-testing`, `skill-creator`
+
+## Dry-Run Mode
+
+Preview the install plan without applying any changes:
+
+```bash
+gentle-ai install --dry-run \
+  --agent claude-code \
+  --preset full-gentleman
+```
+
+Output:
+```
+AI Gentle Stack dry-run
+=====================
+Agents: claude-code
+Unsupported agents: none
+Persona: gentleman
+Preset: full-gentleman
+Components order: engram,sdd,skills,context7,persona,permissions,gga
+Auto-added dependencies: none
+Platform decision: os=darwin distro=n/a package-manager=brew status=supported
+Prepare steps: 2
+Apply steps: 8
+
+Dependencies:
+  git: v 2.43.0
+  curl: v 8.4.0
+  node: v 18.2.0
+  npm: v 9.8.1
+  brew: v 4.2.0 (optional)
+  go: v 1.22.5 (optional)
+```
+
+Dry-run shows:
+- Which agents will be configured
+- Which components will be installed (and in what order)
+- Auto-added dependencies (e.g., `engram` is required by `sdd`)
+- Platform detection results
+- Dependency status
+
+## Automation and CI/CD
+
+### Dotfiles Integration
+
+Add to your dotfiles bootstrap script:
+
+```bash
+#!/usr/bin/env bash
+# bootstrap.sh
+
+set -e
+
+# Install gentle-ai if not present
+if ! command -v gentle-ai &> /dev/null; then
+  curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash
+fi
+
+# Configure AI agent ecosystem
+gentle-ai install \
+  --agent claude-code,opencode \
+  --preset full-gentleman
+
+echo "AI agent ecosystem configured successfully"
+```
+
+### CI/CD Testing
+
+Test your AI agent configurations in CI:
+
+```yaml
+name: Test AI Agent Config
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Install gentle-ai
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+      
+      - name: Dry-run configuration
+        run: |
+          gentle-ai install --dry-run \
+            --agent opencode \
+            --preset full-gentleman
+```
+
+### Ansible Playbook
+
+```yaml
+- name: Configure Gentle AI ecosystem
+  hosts: all
+  tasks:
+    - name: Install gentle-ai binary
+      get_url:
+        url: https://github.com/Gentleman-Programming/gentle-ai/releases/download/v1.0.0/gentle-ai_linux_amd64.tar.gz
+        dest: /tmp/gentle-ai.tar.gz
+    
+    - name: Extract binary
+      unarchive:
+        src: /tmp/gentle-ai.tar.gz
+        dest: /usr/local/bin
+        remote_src: yes
+    
+    - name: Run installation
+      command: gentle-ai install --agent claude-code --preset full-gentleman
+      become_user: "{{ target_user }}"
+```
+
+### Docker Image
+
+```dockerfile
+FROM ubuntu:22.04
+
+RUN apt-get update && apt-get install -y curl git
+
+# Install gentle-ai
+RUN curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash
+
+ENV PATH="/root/.local/bin:${PATH}"
+
+# Configure ecosystem
+RUN gentle-ai install \
+  --agent opencode \
+  --preset ecosystem-only
+
+CMD ["bash"]
+```
+
+## Command Output
+
+CLI mode streams installation progress to stdout:
+
+```bash
+$ gentle-ai install --agent claude-code --preset minimal
+
+Detecting system...
+Platform: darwin (brew)
+Existing agents: claude-code
+
+Dependencies:
+  git: ✓ 2.43.0
+  curl: ✓ 8.4.0
+  node: ✓ 18.2.0
+  npm: ✓ 9.8.1
+
+Starting installation...
+[1/4] Checking dependencies
+[2/4] Creating backup snapshot
+[3/4] Configuring agent: claude-code
+[4/4] Installing component: engram
+
+Installation complete!
+
+Configured agents: 1
+Installed components: 1
+```
+
+## Error Handling
+
+If installation fails, the CLI:
+- Prints error details to stderr
+- Returns non-zero exit code
+- Automatically rolls back to the pre-install snapshot (if backup succeeded)
+
+```bash
+$ gentle-ai install --agent fake-agent --preset minimal
+Error: unknown agent "fake-agent"
+Supported agents: claude-code, opencode, gemini-cli, cursor, vscode-copilot
+```
+
+## Environment Variables
+
+Customize behavior with environment variables:
+
+```bash
+# Control Engram setup mode
+export GENTLE_AI_ENGRAM_SETUP=auto  # auto, skip, or manual
+
+# Strict mode: fail if Engram setup fails
+export GENTLE_AI_ENGRAM_SETUP_STRICT=true
+
+# Run installation
+gentle-ai install --agent claude-code --preset full-gentleman
+```
+
+## Version Check
+
+```bash
+gentle-ai --version
+# gentle-ai version 1.0.0
+```
